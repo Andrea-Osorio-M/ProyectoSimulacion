@@ -18,7 +18,10 @@
   let ultimoPanel = 0;
   let panelSucio = true;
   let nEventosPintados = 0;
-  let cuadro = 0;
+  let pendiente = 0;
+  let ultimoMapa = -Infinity;
+  let tiempoVista = NaN, seleccionVista, anchoCarta, altoCarta;
+  const cuaderno = document.querySelector('[data-panel]');
   const vista = { rango: 40000, seleccion: null };
   let escena = null; // vista 3D (null si el equipo no tiene WebGL)
   let posiciones2D = [];
@@ -32,6 +35,7 @@
         CH.escenaActiva = escena; // acceso para depuración desde la consola
         return;
       } catch (e) {
+        console.error('No se pudo iniciar la escena 3D', e);
         escena = null;
       }
     }
@@ -40,7 +44,10 @@
     $('#lienzo-2d').hidden = false;
     $('.hud-camara').hidden = true;
     $('.hud-mapa').hidden = true;
-    $('.hud-ayuda').hidden = true;
+    $('.calidad').hidden = true;
+    $('.capa-tablero').hidden = true;
+    $('.rotulo-buque').hidden = true;
+    $('[data-vista]').textContent = 'Carta superior';
     const aviso = document.createElement('p');
     aviso.className = 'hud aviso-2d';
     aviso.textContent = 'Este equipo no tiene WebGL disponible: se muestra el tablero 2D. La simulación funciona igual.';
@@ -61,12 +68,24 @@
     }
     escena.seleccion = vista.seleccion;
     escena.camara(modo);
-    $$('.hud-camara button').forEach((b) => b.classList.toggle('activo', b.dataset.cam === modo));
+    $$('.hud-camara button').forEach((b) => {
+      b.classList.toggle('activo', b.dataset.cam === modo);
+      b.setAttribute('aria-pressed', String(b.dataset.cam === modo));
+    });
+    const nombres = {orbital:'Órbita del buque', cubierta:'Vista de cubierta', perspectiva:'Observación general', cenital:'Vista cenital', lateral:'Panorámica lateral', libre:'Cámara libre', seguir:'Seguimiento visual'};
+    $('[data-vista]').textContent = nombres[modo];
+    $('[data-escala]').hidden = ['orbital','cubierta','libre'].includes(modo);
+    $('.rotulo-buque').hidden = modo !== 'orbital' && modo !== 'cubierta';
+    escena.necesitaDibujo = true;
+    if (modo === 'libre') escena.cont.focus({preventScroll:true});
   }
 
   // -------------------------------------------------------------- simulación
   function nuevaSimulacion() {
     sim = new CH.Simulacion(params, { registrar: true });
+    tiempoVista = NaN;
+    ultimoMapa = -Infinity;
+    pendiente = 0;
     vista.seleccion = null;
     nEventosPintados = 0;
     $('#bitacora').innerHTML = '';
@@ -81,10 +100,17 @@
   function reproducir() {
     if (sim.fin) nuevaSimulacion();
     corriendo = true;
+    ultimoFrame = performance.now();
+    document.body.classList.add('en-marcha');
+    $('[data-estado]').textContent = 'En ejecución';
+    $('[data-estado]').dataset.activa = 'true';
     $('#b-play').textContent = 'Pausar';
   }
   function pausar() {
     corriendo = false;
+    document.body.classList.remove('en-marcha');
+    $('[data-estado]').textContent = sim && sim.fin ? 'Finalizada' : 'En pausa';
+    $('[data-estado]').dataset.activa = 'false';
     $('#b-play').textContent = sim && sim.fin ? 'Repetir' : sim && sim.t > 0 ? 'Continuar' : 'Iniciar';
     panelSucio = true;
   }
@@ -94,10 +120,14 @@
   }
   /** Bucle de animación: siempre dibuja (la cámara se puede mover en pausa). */
   function bucle(ahora) {
-    const dtReal = Math.min(0.05, Math.max(0, (ahora - ultimoFrame) / 1000));
+    const dtReal = Math.max(0, (ahora - ultimoFrame) / 1000);
     ultimoFrame = ahora;
-    if (corriendo) {
-      avanzar(dtReal * Number($('#c-vel').value));
+    if (corriendo && !document.hidden) {
+      pendiente += dtReal * Number($('#c-vel').value);
+      // Presupuesto por cuadro. El saldo fraccionario queda para el siguiente.
+      const pasos = Math.min(250, Math.floor(pendiente / sim.P.dt));
+      for (let i = 0; i < pasos && !sim.fin; i++) sim.paso();
+      pendiente -= pasos * sim.P.dt;
       panelSucio = true;
       if (sim.fin) pausar();
     }
@@ -112,13 +142,26 @@
 
   // -------------------------------------------------------------- pintura
   function pintarEscena() {
+    const cambio = tiempoVista !== sim.t || seleccionVista !== vista.seleccion;
     if (escena) {
-      escena.sincronizar(sim, vista.seleccion);
+      if (cambio) {
+        escena.sincronizar(sim, vista.seleccion);
+        escena.necesitaDibujo = true;
+      }
       escena.render();
-      if (cuadro++ % 3 === 0) posicionesMapa = CH.render.dibujarCarta($('#minimapa'), sim, vista);
-    } else {
-      posiciones2D = CH.render.dibujarCarta($('#lienzo-2d'), sim, vista);
     }
+    const carta = escena ? $('#minimapa') : $('#lienzo-2d');
+    const ancho = carta.clientWidth;
+    const alto = carta.clientHeight;
+    if (ancho && (ancho !== anchoCarta || alto !== altoCarta || seleccionVista !== vista.seleccion || sim.t !== ultimoMapa)) {
+      if (escena) posicionesMapa = CH.render.dibujarCarta(carta, sim, vista);
+      else posiciones2D = CH.render.dibujarCarta(carta, sim, vista);
+      ultimoMapa = sim.t;
+    }
+    anchoCarta = ancho;
+    altoCarta = alto;
+    tiempoVista = sim.t;
+    seleccionVista = vista.seleccion;
   }
   function pintarTodo() {
     pintarEscena();
@@ -126,6 +169,18 @@
   }
   function pintarPanel() {
     const P = sim.P;
+    $('[data-tiempo]').innerHTML = fmt(sim.t, 1) + ' <small>s</small>';
+    $('[data-fin-tiempo]').textContent = fmt(P.t_max, 0) + ' s';
+    $('.linea-tiempo progress').value = Math.min(1, sim.t / P.t_max);
+    $('[data-ola]').innerHTML = fmt(sim.Hs, 2) + ' <small>m</small>';
+    $('[data-viento]').innerHTML = fmt(sim.vientoVel, 1) + ' <small>m/s</small>';
+    $('[data-periodo]').textContent = 'Periodo · ' + fmt(P.T_ola, 1) + ' s';
+    $('[data-dir]').textContent = 'Dirección · ' + fmt(sim.vientoDir, 0) + '°';
+    $('[data-rumbo]').textContent = fmt(P.rumbo_buque, 0) + '°';
+    $('[data-modo]').textContent = sim.det ? 'Determinístico' : 'Estocástico';
+    $('[data-escenario]').textContent = sim.det ? 'Escenario determinístico' : 'Escenario estocástico';
+    $('[data-sem]').textContent = P.semilla;
+    $('[data-paso]').textContent = fmt(P.dt, 2) + ' s';
     const rest = Math.max(0, P.t_max - sim.t);
     $('#e-t').textContent = `${fmt(sim.t, 1)} s · Δt ${fmt(P.dt, 2)} · -${fmt(rest, 0)} s`;
     $('#e-inv').textContent = `${sim.inventario} de ${P.N_int}`;
@@ -146,10 +201,12 @@
       f.className = 'veredicto ' + (sim.resultado.sobrevive ? 'ok' : 'mal');
       f.textContent = sim.resultado.sobrevive ? 'El buque sobrevive' : `Buque fuera de combate (${sim.resultado.impactosLetales} impactos letales)`;
     }
-    pintarResumenEstados();
-    pintarTablaAmenazas();
-    pintarDetalle();
-    pintarBitacora();
+    if (cuaderno.value === 't-amenazas') {
+      pintarResumenEstados();
+      pintarTablaAmenazas();
+      pintarDetalle();
+    }
+    if (cuaderno.value === 't-bitacora') pintarBitacora();
   }
 
   function pintarResumenEstados() {
@@ -497,10 +554,51 @@
       seleccionar(vista.seleccion === a ? null : a);
     });
 
-    $$('.pestanas button').forEach((b) => b.addEventListener('click', () => {
-      $$('.pestanas button').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
-      $$('.hoja').forEach((h) => (h.hidden = h.id !== b.dataset.tab));
-    }));
+    function mostrarPanel(id) {
+      cuaderno.value = id;
+      pintarPanel();
+      const espacio = id === 't-mc' || id === 't-val' ? 'experimentos' : id === 't-bitacora' ? 'bitacora' : 'observatorio';
+      $$('.hoja').forEach(h => { h.hidden = h.id !== id; });
+      $('.principal').classList.toggle('analisis', id !== 't-resumen');
+      $$('[data-espacio]').forEach(b => {
+        if (b.dataset.espacio === espacio) b.setAttribute('aria-current', 'page');
+        else b.removeAttribute('aria-current');
+      });
+      if (window.innerWidth <= 900 && id !== 't-resumen') $('.panel').scrollIntoView();
+    }
+    cuaderno.addEventListener('change', () => mostrarPanel(cuaderno.value));
+    $$('[data-espacio]').forEach(b => b.addEventListener('click', () =>
+      mostrarPanel({observatorio:'t-resumen', experimentos:'t-mc', bitacora:'t-bitacora'}[b.dataset.espacio])));
+    $('[data-entidades]').addEventListener('click', () => mostrarPanel('t-amenazas'));
+    const dialogo = $('.configuracion');
+    $('[data-abrir]').addEventListener('click', () => dialogo.showModal());
+    $('[data-cerrar]').addEventListener('click', () => dialogo.close());
+    $('[data-parametros]').addEventListener('click', () => {
+      dialogo.close();
+      inmersion(false);
+      mostrarPanel('t-param');
+    });
+    $('#b-demo').addEventListener('click', () => dialogo.close());
+    $('[data-tablero]').addEventListener('change', e => escena?.mostrarTablero(e.target.checked));
+    $('[data-calidad]').addEventListener('change', e => escena?.calidad(e.target.value));
+    function inmersion(activa) {
+      document.body.classList.toggle('inmersiva', activa);
+      $('[data-inmersion]').setAttribute('aria-pressed', String(activa));
+    }
+    $('[data-inmersion]').addEventListener('click', () => inmersion(!document.body.classList.contains('inmersiva')));
+    const pantalla = $('[data-pantalla]');
+    pantalla.hidden = !document.fullscreenEnabled;
+    pantalla.addEventListener('click', async () => {
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+      } catch { pantalla.title = 'Pantalla completa no disponible'; }
+    });
+    document.addEventListener('fullscreenchange', () => pantalla.setAttribute('aria-pressed', String(!!document.fullscreenElement)));
+    document.addEventListener('visibilitychange', () => { ultimoFrame = performance.now(); });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !dialogo.open) inmersion(false);
+    });
 
     $('#b-aplicar').addEventListener('click', () => {
       const n = leerFormulario();

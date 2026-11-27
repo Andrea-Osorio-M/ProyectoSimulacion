@@ -6,8 +6,8 @@
   'use strict';
   const CH = (G.CH = G.CH || {});
   const NS = 'http://www.w3.org/2000/svg';
-  const SERIES = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#6250d6', '#e34948'];
-  const TINTA = '#10304a', TINTA2 = '#4a6273', RET = '#d5e0e5', SUP = '#ffffff';
+  const SERIES = ['#79b9f0', '#f09669', '#6bcdbd', '#eda100', '#e87ba4', '#008300', '#6250d6', '#e34948'];
+  const TINTA = '#e5eff2', TINTA2 = '#afc3cb', RET = '#314953', SUP = '#12212a';
 
   function colorNivel(Na, orden) {
     const fijo = { 5: 0, 10: 1, 20: 2 };

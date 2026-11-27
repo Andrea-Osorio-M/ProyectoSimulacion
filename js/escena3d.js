@@ -66,37 +66,32 @@
       cont.appendChild(lr.domElement);
 
       this.scene = new T.Scene();
-      this.scene.background = this._cielo();
-      this.scene.fog = new T.Fog(0x102b40, 150, 430);
-      this.camera = new T.PerspectiveCamera(40, 1, 0.005, 3000);
+      this.scene.background = new T.Color(0xb6cbd2);
+      this.scene.fog = new T.FogExp2(0xb6cbd2, .005);
+      this.camera = new T.PerspectiveCamera(39, 1, 0.00012, 3000);
       const c = (this.controles = new T.OrbitControls(this.camera, lr.domElement));
+      c.addEventListener('change', () => { this.necesitaDibujo = true; });
       c.enableDamping = true;
       c.dampingFactor = 0.08;
       c.maxPolarAngle = Math.PI * 0.497;
-      c.minDistance = 0.4;
+      c.minDistance = 0.006;
       c.maxDistance = 260;
       c.screenSpacePanning = false;
 
-      this.scene.add(new T.HemisphereLight(0xb8d8e8, 0x071b2b, 1.05));
-      const sol = new T.DirectionalLight(0xd9efff, 2.0);
-      sol.position.set(-45, 75, 30);
-      this.scene.add(sol);
-      const relleno = new T.DirectionalLight(0x4b9bc0, 0.75);
-      relleno.position.set(55, 22, -65);
-      this.scene.add(relleno);
-
-      // Océano profundo con textura procedural de bandas de oleaje.
-      this.texturaMar = this._texturaAgua();
-      this.texturaMar.wrapS = this.texturaMar.wrapT = T.RepeatWrapping;
-      this.texturaMar.repeat.set(18, 18);
-      const mar = new T.Mesh(
-        new T.PlaneGeometry(1400, 1400).rotateX(-Math.PI / 2),
-        new T.MeshStandardMaterial({ map: this.texturaMar, color: 0x8bb6c8, roughness: 0.34, metalness: 0.22 })
-      );
-      mar.position.y = -0.003;
-      this.mar = mar;
-      this.scene.add(mar);
-      this._horizonte();
+      this.ambiente = CH.crearAmbiente(this.scene, () => { this.necesitaDibujo = true; });
+      this.scene.add(new T.HemisphereLight(0xd2e4ef, 0x77766c, 1.65));
+      this.sol = new T.DirectionalLight(0xffedcc, 2.3);
+      this.sol.castShadow = true;
+      this.sol.shadow.mapSize.set(1024, 1024);
+      Object.assign(this.sol.shadow.camera, {left:-.1,right:.1,top:.1,bottom:-.1,near:.03,far:.55});
+      this.sol.shadow.camera.updateProjectionMatrix();
+      this.sol.shadow.bias = -.00035;
+      this.sol.shadow.normalBias = .00005;
+      this.scene.add(this.sol, this.sol.target);
+      r.shadowMap.type = T.PCFSoftShadowMap;
+      r.shadowMap.autoUpdate = false;
+      this.reducirMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)');
+      c.addEventListener('start', () => { this.transicion = null; });
 
       // Grupo que acompaña al buque: tablero, anillos y haz del radar
       this.grupoBuque = new T.Group();
@@ -109,76 +104,19 @@
       this.objInterceptores = new Map();
       this.efectos = [];
       this.seleccion = null;
-      this.modo = 'perspectiva';
+      this.modo = 'orbital';
+      this.tableroActivo = true;
       this.objetivoPrevio = new T.Vector3();
       this.tmp = new T.Vector3();
       this.reloj = performance.now();
       this._eventos();
-      this.camara('perspectiva');
+      this.calidad('medio');
+      this.camara('orbital', true);
       this.ajustar();
       if (window.ResizeObserver) new ResizeObserver(() => this.ajustar()).observe(cont);
     }
 
     // ---------------------------------------------------------------- construcción
-    _cielo() {
-      const cv = document.createElement('canvas');
-      cv.width = 4;
-      cv.height = 256;
-      const g = cv.getContext('2d');
-      const gr = g.createLinearGradient(0, 0, 0, 256);
-      gr.addColorStop(0, '#071a2c');
-      gr.addColorStop(0.42, '#17405a');
-      gr.addColorStop(0.78, '#6b8998');
-      gr.addColorStop(1, '#b8cbd1');
-      g.fillStyle = gr;
-      g.fillRect(0, 0, 4, 256);
-      const tx = new T.CanvasTexture(cv);
-      tx.colorSpace = T.SRGBColorSpace;
-      return tx;
-    }
-
-    /** Textura marina generada localmente: no requiere imágenes ni conexión. */
-    _texturaAgua() {
-      const cv = document.createElement('canvas');
-      cv.width = cv.height = 512;
-      const g = cv.getContext('2d');
-      const base = g.createLinearGradient(0, 0, 512, 512);
-      base.addColorStop(0, '#123b55');
-      base.addColorStop(0.5, '#1b526d');
-      base.addColorStop(1, '#0b2b43');
-      g.fillStyle = base;
-      g.fillRect(0, 0, 512, 512);
-      // Bandas quebradas que sugieren crestas de ola vistas en perspectiva.
-      for (let i = 0; i < 210; i++) {
-        const y = (i * 37) % 512;
-        const x = (i * 83) % 512;
-        const w = 18 + ((i * 19) % 115);
-        g.strokeStyle = i % 4 === 0 ? 'rgba(177,222,235,.20)' : 'rgba(5,24,40,.16)';
-        g.lineWidth = i % 5 === 0 ? 2 : 1;
-        g.beginPath();
-        g.moveTo(x, y);
-        g.quadraticCurveTo(x + w * .45, y - 4 + (i % 9), x + w, y + 1);
-        g.stroke();
-      }
-      const tx = new T.CanvasTexture(cv);
-      tx.colorSpace = T.SRGBColorSpace;
-      tx.anisotropy = 4;
-      return tx;
-    }
-
-    /** Bruma y línea de horizonte para dar profundidad al teatro marítimo. */
-    _horizonte() {
-      const geo = new T.BufferGeometry();
-      const pts = [];
-      for (let i = 0; i <= 240; i++) {
-        const a = i / 240 * Math.PI * 2;
-        pts.push(Math.cos(a) * 520, 0.12, Math.sin(a) * 520);
-      }
-      geo.setFromPoints(pts);
-      const linea = new T.Line(geo, new T.LineBasicMaterial({ color: 0x9ac5d5, transparent: true, opacity: 0.16 }));
-      this.scene.add(linea);
-    }
-
     /** Cuadrícula de Batalla Naval A–J × 1–10 (cuadros de 8 km) sobre el agua. */
     _tablero() {
       const lado = 80;
@@ -260,85 +198,34 @@
       this.grupoBuque.add(this.haz);
     }
 
-    /** Fragata estilizada: casco, cubierta, puente, sensores, VLS y helipuerto. */
     _buque() {
-      const g = (this.buque = new T.Group());
-      const metal = new T.MeshStandardMaterial({ color: 0x9aaeb8, roughness: 0.48, metalness: 0.42 });
-      const metalClaro = new T.MeshStandardMaterial({ color: 0xc5d2d8, roughness: 0.42, metalness: 0.35 });
-      const cubierta = new T.MeshStandardMaterial({ color: 0x536d79, roughness: 0.78, metalness: 0.18 });
-      const oscuro = new T.MeshStandardMaterial({ color: 0x152c3b, roughness: 0.35, metalness: 0.25 });
-      const cristal = new T.MeshStandardMaterial({ color: 0x163c53, emissive: 0x0b2638, emissiveIntensity: 0.35, metalness: 0.55, roughness: 0.2 });
-      const amarillo = new T.MeshStandardMaterial({ color: 0xe8a600, emissive: 0x9a6200, emissiveIntensity: 0.12 });
-      const addBox = (w, h, d, x, y, z, mat) => {
-        const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat);
-        m.position.set(x, y, z); g.add(m); return m;
-      };
-      // Casco estilizado con proa afinada hacia -Z.
-      const forma = new T.Shape();
-      forma.moveTo(-0.105, -0.53); forma.lineTo(0.105, -0.53);
-      forma.lineTo(0.135, 0.20); forma.lineTo(0.085, 0.43);
-      forma.lineTo(0, 0.56); forma.lineTo(-0.085, 0.43);
-      forma.lineTo(-0.135, 0.20); forma.closePath();
-      const casco = new T.Mesh(new T.ExtrudeGeometry(forma, { depth: 0.085, bevelEnabled: true, bevelSegments: 2, bevelSize: 0.012, bevelThickness: 0.012 }).rotateX(-Math.PI / 2), metal);
-      casco.position.y = -0.025;
-      g.add(casco);
-      // Línea de flotación y cubierta superior.
-      addBox(0.235, 0.018, 0.82, 0, 0.025, 0.0, oscuro);
-      addBox(0.205, 0.018, 0.74, 0, 0.043, 0.015, cubierta);
-      // Puente escalonado y ventanas frontales.
-      addBox(0.145, 0.075, 0.205, 0, 0.105, 0.13, metalClaro);
-      addBox(0.125, 0.055, 0.12, 0, 0.17, 0.10, metal);
-      addBox(0.132, 0.025, 0.012, 0, 0.135, 0.021, cristal);
-      addBox(0.12, 0.018, 0.012, 0, 0.195, 0.035, cristal);
-      // Mástil integrado y antenas.
-      const mastil = new T.Mesh(new T.CylinderGeometry(0.009, 0.016, 0.19, 8), metalClaro);
-      mastil.position.set(0, 0.285, 0.10); g.add(mastil);
-      const radarSoporte = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, 0.035, 8), oscuro);
-      radarSoporte.position.set(0, 0.38, 0.10); g.add(radarSoporte);
-      this.antena = new T.Group();
-      const radar = new T.Mesh(new T.BoxGeometry(0.19, 0.018, 0.035), metalClaro);
-      const radarBorde = new T.Mesh(new T.BoxGeometry(0.13, 0.025, 0.012), oscuro);
-      radarBorde.position.y = -0.005;
-      this.antena.add(radar, radarBorde);
-      this.antena.position.set(0, 0.405, 0.10); g.add(this.antena);
-      // Dos antenas laterales y domo de comunicaciones.
-      for (const x of [-0.055, 0.055]) {
-        const a = new T.Mesh(new T.CylinderGeometry(0.003, 0.004, 0.12, 6), metalClaro);
-        a.position.set(x, 0.31, 0.13); g.add(a);
+      const {grupo, antena} = CH.crearBuque();
+      this.buque = grupo;
+      this.antena = antena;
+      this.scene.add(grupo);
+      this.etBuque = etiqueta('Buque · escala visual', 'et-buque');
+      this.etBuque.position.set(0, .053, 0);
+      grupo.add(this.etBuque);
+    }
+
+    calidad(nivel) {
+      const topes = {bajo: .75, medio: 1, alto: 1.5, ultra: 2};
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, topes[nivel]));
+      this.renderer.shadowMap.enabled = nivel !== 'bajo';
+      this.renderer.shadowMap.needsUpdate = true;
+      const lado = {bajo: 512, medio: 1024, alto: 1536, ultra: 2048}[nivel];
+      if (this.sol.shadow.mapSize.x !== lado) {
+        this.sol.shadow.map?.dispose();
+        this.sol.shadow.map = null;
+        this.sol.shadow.mapSize.set(lado, lado);
       }
-      const domo = new T.Mesh(new T.SphereGeometry(0.035, 12, 8), metalClaro);
-      domo.scale.set(1, 0.72, 1); domo.position.set(0, 0.29, -0.015); g.add(domo);
-      // Celdas VLS en proa (representación visual, no altera la capacidad simulada).
-      const vls = addBox(0.105, 0.025, 0.14, 0, 0.065, -0.29, oscuro);
-      for (let ix = -1; ix <= 1; ix++) for (let iz = 0; iz < 3; iz++) {
-        const celda = new T.Mesh(new T.CircleGeometry(0.012, 8), amarillo);
-        celda.rotation.x = -Math.PI / 2;
-        celda.position.set(ix * 0.031, 0.079, -0.34 + iz * 0.045); g.add(celda);
-      }
-      // Cañón naval compacto en la proa.
-      const torreta = new T.Mesh(new T.CylinderGeometry(0.035, 0.045, 0.045, 12), metalClaro);
-      torreta.position.set(0, 0.075, -0.435); g.add(torreta);
-      const canon = new T.Mesh(new T.CylinderGeometry(0.009, 0.012, 0.12, 8), oscuro);
-      canon.rotation.x = Math.PI / 2; canon.position.set(0, 0.095, -0.49); g.add(canon);
-      // Cubierta de vuelo a popa y marcas de helipuerto.
-      const helipad = new T.Mesh(new T.CircleGeometry(0.105, 32), new T.MeshStandardMaterial({ color: 0x667d87, roughness: 0.9 }));
-      helipad.rotation.x = -Math.PI / 2; helipad.scale.set(1, 1.32, 1); helipad.position.set(0, 0.052, 0.36); g.add(helipad);
-      const marcaH = new T.Mesh(new T.RingGeometry(0.066, 0.071, 32), metalClaro);
-      marcaH.rotation.x = -Math.PI / 2; marcaH.position.set(0, 0.055, 0.36); g.add(marcaH);
-      addBox(0.012, 0.003, 0.12, 0, 0.057, 0.36, metalClaro);
-      // Barandillas sugeridas en los costados.
-      for (const side of [-1, 1]) {
-        const rail = new T.Mesh(new T.BoxGeometry(0.006, 0.018, 0.48), metalClaro);
-        rail.position.set(side * 0.112, 0.065, 0.02); g.add(rail);
-      }
-      this.scene.add(g);
-      this.etBuque = etiqueta('FFG · BUQUE DEFENDIDO', 'et-buque');
-      this.etBuque.position.set(0, 0.58, 0.02);
-      g.add(this.etBuque);
+      this.ambiente.calidad(nivel);
+      this.ajustar();
     }
 
     _objetoAmenaza(a) {
-      const color = COLOR_ESTADO[a.estado] || 0x10304a;
+      const clave = a.estado === 'EVA' && a.clasif === 'letal' ? 'EVAl' : a.estado;
+      const color = COLOR_ESTADO[clave] || 0x10304a;
       const mat = new T.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.25, roughness: 0.45, metalness: 0.1 });
       let cuerpo;
       if (a.tipo === 'balistica') {
@@ -356,6 +243,7 @@
       const grupo = new T.Group();
       grupo.add(cuerpo);
       const et = etiqueta(`<b>${a.id}</b>`, 'et-amenaza');
+      et.element.dataset.e = clave;
       et.position.set(0, 1.25, 0);
       grupo.add(et);
       this.scene.add(grupo);
@@ -477,7 +365,7 @@
     reiniciar(sim) {
       for (const o of this.objetos.values()) {
         for (const x of [o.grupo, o.lineaRastro, o.tallo, o.pred, o.marca]) this._quitar(x);
-        if (o.mDet) this._quitar(o.mDet);
+        // El marcador de detección también pertenece a o.marcadores.
         for (const m of o.marcadores) this._quitar(m);
       }
       for (const o of this.objInterceptores.values()) {
@@ -492,23 +380,40 @@
       this.efectos = [];
       this.seleccion = null;
       this._anillos(sim);
+      this.ultimoTiempoSombra = NaN;
       this.sim = sim;
       this.sincronizar(sim, null, true);
-      if (this.modo !== 'seguir') this.camara(this.modo);
+      if (this.modo !== 'seguir') this.camara(this.modo, true);
     }
 
-    /**
-     * Vistas predefinidas. El punto de mira se desplaza 12 km hacia el centro
-     * del sector de ataque, donde ocurre la acción.
-     */
-    camara(modo) {
+    mostrarTablero(activo) {
+      this.tableroActivo = activo;
+      const cercana = ['orbital','cubierta','libre'].includes(this.modo);
+      this.grupoBuque.visible = activo && !cercana;
+      this.cont.classList.toggle('sin-tablero', !this.grupoBuque.visible);
+      this.necesitaDibujo = true;
+    }
+
+    /** Las vistas cercanas usan la referencia del buque. Libre mantiene coordenadas del mundo. */
+    camara(modo, inmediata = false) {
+      const anterior = this.camera.position.clone();
+      const miraAnterior = this.controles.target.clone();
       this.modo = modo;
       const t = this.controles.target;
       const c = ((this.sim ? this.sim.P.sector_centro : 90) * D2R);
       const base = this.grupoBuque.position;
       const dir = new T.Vector3(Math.sin(c), 0, -Math.cos(c));
       const lado = new T.Vector3(Math.cos(c), 0, Math.sin(c)); // perpendicular, a la derecha del ataque
-      if (modo === 'seguir' && this.seleccion && this.seleccion.vuelo) {
+      const rumbo = -(this.sim ? this.sim.P.rumbo_buque : 0) * D2R;
+      const vertical = new T.Vector3(0, 1, 0);
+      if (modo === 'orbital' || modo === 'cubierta' || modo === 'libre') {
+        const cubierta = modo === 'cubierta';
+        t.copy(base).add(new T.Vector3(0, cubierta ? .012 : .018, cubierta ? -.063 : -.011).applyAxisAngle(vertical, rumbo));
+        const escala = Math.max(1, 1.45 / Math.max(.65, this.camera.aspect));
+        const offset = cubierta ? new T.Vector3(.004, .022, -.016)
+          : new T.Vector3(-.100, .048, -.109).multiplyScalar(escala);
+        this.camera.position.copy(base).add(offset.applyAxisAngle(vertical, rumbo));
+      } else if (modo === 'seguir' && this.seleccion && this.seleccion.vuelo) {
         const s = this.seleccion.s;
         aEscena(s[0], s[1], s[2], t);
         this.camera.position.copy(t).addScaledVector(dir, 7).addScaledVector(lado, 5).add(new T.Vector3(0, 3.5, 0));
@@ -521,6 +426,15 @@
       } else {
         t.copy(base).addScaledVector(dir, 11);
         this.camera.position.copy(t).addScaledVector(dir, -24).addScaledVector(lado, 22).add(new T.Vector3(0, 19, 0));
+      }
+      this.mostrarTablero(this.tableroActivo);
+      this.etBuque.visible = !['orbital','cubierta','libre'].includes(modo);
+      this.transicion = null;
+      if (!inmediata && !this.reducirMovimiento.matches) {
+        this.reloj = performance.now();
+        this.transicion = {pos: this.camera.position.clone(), mira: t.clone()};
+        this.camera.position.copy(anterior);
+        t.copy(miraAnterior);
       }
       this.camera.lookAt(t);
       this.controles.update();
@@ -536,11 +450,15 @@
       const delta = this.tmp.copy(pbE).sub(this.grupoBuque.position);
       this.grupoBuque.position.copy(pbE);
       this.buque.position.copy(pbE);
-      this.buque.position.y = sim.arfada(sim.t) * KM * 8;
+      this.buque.position.y = sim.arfada(sim.t) * KM;
       this.buque.rotation.y = -sim.P.rumbo_buque * D2R;
       this.antena.rotation.y = -(sim.anguloHaz - sim.P.rumbo_buque) * D2R;
       this.haz.rotation.y = -sim.anguloHaz * D2R;
-      if (this.modo !== 'seguir' && delta.lengthSq() > 0 && !forzar) {
+      if (this.modo !== 'seguir' && this.modo !== 'libre' && delta.lengthSq() > 0 && !forzar) {
+        if (this.transicion) {
+          this.transicion.pos.add(delta);
+          this.transicion.mira.add(delta);
+        }
         this.controles.target.add(delta);
         this.camera.position.add(delta);
       }
@@ -548,7 +466,7 @@
       const p = new T.Vector3();
       for (const a of sim.amenazas) {
         if (!a.lanzada) continue;
-        let o = this.objetos.get(a) || this._objetoAmenaza(a);
+        const o = this.objetos.get(a) || this._objetoAmenaza(a);
         // Cambios de estado: color, marcadores persistentes y efectos
         if (o.estado !== a.estado || o.clasif !== a.clasif) {
           if (o.estado !== a.estado) {
@@ -680,21 +598,39 @@
       // Modo seguir: la cámara acompaña a la amenaza seleccionada
       if (this.modo === 'seguir' && seleccion && seleccion.vuelo) {
         const objetivo = aEscena(seleccion.s[0], seleccion.s[1], seleccion.s[2]);
-        const d = objetivo.clone().sub(this.controles.target);
-        this.controles.target.add(d);
-        this.camera.position.add(d);
+        const mira = this.transicion ? this.transicion.mira : this.controles.target;
+        const posicion = this.transicion ? this.transicion.pos : this.camera.position;
+        const d = objetivo.clone().sub(mira);
+        mira.copy(objetivo);
+        posicion.add(d);
       }
     }
 
     /** Dibuja un cuadro. Escala los objetos según la distancia a la cámara. */
     render() {
       const ahora = performance.now();
+      if (this.transicion) {
+        const f = 1 - Math.exp(-Math.max(0, ahora - this.reloj) / 95);
+        this.camera.position.lerp(this.transicion.pos, f);
+        this.controles.target.lerp(this.transicion.mira, f);
+        if (this.camera.position.distanceTo(this.transicion.pos) < .00002) this.transicion = null;
+      }
       this.controles.update();
-      // Desplazamiento lento de la textura: oleaje visual, independiente de la física.
-      if (this.texturaMar) this.texturaMar.offset.x = (ahora * 0.0000018) % 1;
+      if (!this.necesitaDibujo && !this.transicion && !this.efectos.length) return;
+      this.necesitaDibujo = false;
       const cam = this.camera.position;
       const esc = (obj, k) => obj.scale.setScalar(Math.max(1e-4, cam.distanceTo(obj.position) * k));
-      esc(this.buque, 0.045);
+      const escala = Math.max(1, cam.distanceTo(this.buque.position) * .20);
+      this.buque.scale.setScalar(escala);
+      this.ambiente.actualizar(this.sim, this.camera, escala);
+      this.sol.target.position.copy(this.buque.position);
+      this.sol.position.copy(this.buque.position).addScaledVector(this.ambiente.direccion, .3);
+      if (this.ultimoTiempoSombra !== this.sim.t || this.ultimaEscala !== escala) {
+        this.renderer.shadowMap.needsUpdate = true;
+        this.ultimoTiempoSombra = this.sim.t;
+        this.ultimaEscala = escala;
+      }
+      this.sol.castShadow = escala === 1;
       for (const o of this.objetos.values()) {
         if (o.grupo.visible) esc(o.grupo, o.a === this.seleccion ? 0.024 : 0.018);
         if (o.marca.visible) esc(o.marca, 0.012);
@@ -733,18 +669,45 @@
     }
 
     ajustar() {
+      this.necesitaDibujo = true;
       const w = Math.max(10, this.cont.clientWidth);
       const h = Math.max(10, this.cont.clientHeight);
       this.renderer.setSize(w, h, false);
       this.renderer.domElement.style.width = w + 'px';
       this.renderer.domElement.style.height = h + 'px';
       this.capa.setSize(w, h);
-      this.camera.aspect = w / h;
+      const aspecto = w / h;
+      if (this.modo === 'orbital' && this.aspectoAnterior) {
+        const apertura = a => Math.max(1, 1.45 / Math.max(.65, a));
+        const factor = apertura(aspecto) / apertura(this.aspectoAnterior);
+        const t = this.controles.target;
+        this.camera.position.sub(t).multiplyScalar(factor).add(t);
+        if (this.transicion) {
+          const {pos, mira} = this.transicion;
+          pos.sub(mira).multiplyScalar(factor).add(mira);
+        }
+      }
+      this.aspectoAnterior = aspecto;
+      this.camera.aspect = aspecto;
       this.camera.updateProjectionMatrix();
     }
 
     _eventos() {
       const el = this.capa.domElement;
+      this.cont.addEventListener('keydown', (e) => {
+        if (this.modo !== 'libre' || !['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) return;
+        e.preventDefault();
+        this.transicion = null;
+        const paso = Math.max(.003, this.controles.target.distanceTo(this.camera.position) * .09);
+        const avance = this.camera.getWorldDirection(new T.Vector3());
+        avance.y = 0;
+        avance.normalize();
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') avance.cross(this.camera.up);
+        avance.multiplyScalar((e.key === 'ArrowDown' || e.key === 'ArrowLeft') ? -paso : paso);
+        this.camera.position.add(avance);
+        this.controles.target.add(avance);
+        this.necesitaDibujo = true;
+      });
       let x0 = 0, y0 = 0;
       el.addEventListener('pointerdown', (e) => { x0 = e.clientX; y0 = e.clientY; });
       el.addEventListener('pointerup', (e) => {

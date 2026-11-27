@@ -1,0 +1,167 @@
+# Interfaz y entorno 3D de Batalla Naval
+
+La vista inicial permite inspeccionar la fragata a nivel de cubierta y situarla en la carta del escenario. La demostración con semilla **20261120** terminó en el navegador con el mismo objeto de resultados que una ejecución directa del motor. Los **34 archivos protegidos** conservaron sus hashes SHA-256.
+
+[Comparar la vista anterior](docs/evidencias_interfaz/antes-1920x1080.png) · [Abrir la vista actual](docs/evidencias_interfaz/despues-1920x1080.png) · [Ver el buque en marcha](docs/evidencias_interfaz/en-marcha-1920x1080.png)
+
+## Ejecución y controles
+
+Abrir `index.html` o hacer doble clic en `Ejecutar_Batalla_Naval.bat`. El paquete funciona desde el sistema de archivos, incluidas las texturas, las gráficas y las fuentes. Si se sirve por HTTP, la aplicación lee además el `config.json` local al arrancar.
+
+- **Iniciar** reproduce la configuración visible. **Escenario → Modo demo** inicia la demostración reproducible. En el mismo diálogo están el modo, la semilla, el número de amenazas y el acceso al formulario de parámetros.
+- **Orbital** permite rodear el buque con el ratón. La rueda acerca, el botón derecho desplaza y pulsar de nuevo una vista recupera su encuadre. **Cubierta**, **General**, **Cenital** y **Lateral** ofrecen puntos de vista complementarios. **Libre** permite desplazar la cámara con las flechas cuando el visor tiene el foco. **Seguimiento** conserva la observación de entidades que ya ofrecía el proyecto.
+- **Leyenda** explica la simbología y permite ocultar la retícula y los alcances de las vistas generales. Los apartados del cuaderno son plegables. El botón junto a **Escenario** amplía el observatorio y **Esc** recupera los paneles. El botón junto a **Calidad gráfica** controla la pantalla completa del navegador.
+- **Experimentos** abre Monte Carlo y sensibilidad. El selector del cuaderno da acceso a validación, parámetros, entidades y bitácora. Las tablas y gráficas se amplían al entrar en estas secciones.
+
+## Auditoría inicial y decisiones
+
+El punto de partida fue `main`, revisión `f9e7c69`, con el árbol limpio. La aplicación estática carga scripts locales en el espacio de nombres `CH`. Three.js r158, OrbitControls y CSS2DRenderer están en el paquete local. El inicio por archivo condicionó la elección de recursos autocontenidos.
+
+| Componente | Responsabilidad comprobada |
+|---|---|
+| `js/config.js`, `config.json`, `js/rng.js` | Metadatos, valores de configuración y aleatoriedad reproducible |
+| `js/fisica.js`, `js/motor.js`, `js/montecarlo.js` | Integración, evolución del estado, registro de eventos y agregación estadística |
+| `js/interfaz.js` | Construcción de la simulación, reproducción, formulario, importación, exportación y ejecución de los experimentos interactivos |
+| `js/escena3d.js` | Conversión de coordenadas, mallas, cámaras, etiquetas, rastros y efectos |
+| `js/render.js`, `js/graficos.js` | Carta Canvas 2D, respaldo sin WebGL y gráficas SVG |
+| `tools/`, `datos/`, `resultados/` | Verificación, generación de experimentos y documentos, observaciones NOAA y resultados publicados |
+
+Las capturas originales mostraron que el escalado por distancia impedía acercarse al casco para ver más detalle. El agua usaba una textura repetida sobre un plano. Las cabeceras y la leyenda ocupaban parte del área de observación. El navegador también informó de una esfera envolvente con radio `NaN` en la geometría del horizonte original. La intervención sustituyó esa geometría, separó el entorno del buque y conservó el minimapa, el formulario de 88 parámetros, las gráficas y el registro. Al cerrar el cuaderno o pausar la simulación, la interfaz evita reconstrucciones y dibujos redundantes.
+
+Los **58 IDs estáticos originales** siguen presentes. La prueba existente verifica los siguientes **50** por su uso directo en JavaScript. El formulario genera además sus 88 identificadores `p-<clave>` a partir del catálogo científico.
+
+<details><summary>IDs comprobados por el verificador original</summary>
+
+```text
+b-aplicar b-defecto b-demo b-exportar b-mc b-mc-csv b-paso b-play
+b-reiniciar b-semilla b-sen b-val bit-filtro bitacora c-modo c-na
+c-semilla c-vel detalle e-can e-fal e-fin e-hs e-inv e-inv-barra
+e-let e-neu e-seed e-t escena f-importar form-param lienzo-2d
+mc-grafico mc-n mc-niveles mc-semilla mc-tabla minimapa resumen-estados
+sen-grafico sen-n sen-na sen-param sen-valores val-grafico val-resumen
+val-tabla-arr val-tabla-vacio val-tit-arr
+```
+
+</details>
+
+## Buque, mar y fidelidad al modelo
+
+El casco se construye por cuadernas con secciones variables de proa a popa. La cubierta sigue el arrufo del casco. El modelo incluye un puente con cristales y alerones, dos mástiles, antenas, domos, hangar, helipuerto, escotillas conceptuales, barandillas, escalas y equipos de salvamento. Las piezas fijas se agrupan por material en mallas estáticas. La antena conserva el ángulo del estado original. Las superficies distinguen pintura, vidrio, metal, zonas húmedas y cubierta antideslizante.
+
+La superficie marina usa anillos de geometría con mayor densidad cerca del buque, una textura periódica de normales, reflexión del cielo, espuma de contacto y estela. El horizonte y la iluminación comparten una panorámica de cielo. La dirección de la luz es una decisión de presentación. La fotografía no representa una observación de la estación NOAA.
+
+| Entrada del motor | Representación |
+|---|---|
+| `posBuque(t)`, `rumbo_buque`, `arfada(t)` | Traslación, orientación y desplazamiento vertical del buque. Una unidad de escena equivale a un kilómetro |
+| `Hs`, `T_ola`, viento medio y dirección | Intensidad, fase y orientación del dibujo del mar. La telemetría presenta los valores originales con unidades |
+| Distancia ya recorrida por el buque | Longitud visual de la estela. En reposo sigue siendo posible ver espuma de contacto |
+| Posiciones, velocidades, rastros, predicciones y eventos existentes | Símbolos y anotaciones del visor académico y de la carta |
+
+El detalle geométrico del buque es conceptual. El relieve y las normales del agua son efectos de dibujo. No se suman a la posición del casco ni se devuelven al motor. La animación del mar utiliza el tiempo simulado y se detiene en pausa. En vistas lejanas, el casco se amplía y los símbolos conservan tamaño aparente para facilitar la lectura. Las distancias de la carta y los valores del cuaderno proceden de las coordenadas científicas.
+
+La reproducción acumula fracciones de tiempo entre cuadros y llama al método original `paso()` por pasos completos de `P.dt`. Si un cuadro agota el presupuesto de trabajo, el saldo pasa al siguiente. Los efectos y las texturas usan datos visuales independientes del generador científico. Cambiar de cámara, ocultar capas o elegir otro perfil gráfico deja intacto el estado simulado.
+
+## Dependencias, recursos y archivos
+
+La aplicación mantiene sus dependencias de ejecución originales. El modelo naval, el mapa de normales y los sombreadores son desarrollos de esta intervención. El ruido del agua es repetible. Las dos imágenes se distribuyen dentro de `js/texturas_marinas.js` para que el modo `file://` pueda subirlas a WebGL. Este archivo ocupa 932.484 bytes.
+
+La panorámica **Kloofendal 48d Partly Cloudy (Pure Sky)** es de Greg Zaal, con edición del cielo de Jarod Guest. Se redujo el JPG tonemapeado a 3072 × 1536. Poly Haven distribuye el recurso bajo **CC0**. Three.js conserva su licencia MIT local. IBM Plex Sans y Saira Stencil One conservan sus licencias SIL OFL incluidas en `fonts/`. [Ficha del cielo](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) · [Licencia de Poly Haven](https://polyhaven.com/license)
+
+| Cambio | Archivos |
+|---|---|
+| Creados | `js/buque.js`, `js/ambiente.js`, `js/texturas_marinas.js`, `MEJORAS_INTERFAZ.md` y las ocho capturas de `docs/evidencias_interfaz/` |
+| Modificados | `index.html`, `css/estilos.css`, `js/escena3d.js`, `js/interfaz.js`, `js/render.js`, `js/graficos.js` |
+
+Chrome for Testing, Playwright y el formateador se utilizaron desde un directorio temporal de pruebas. Abrir la aplicación no requiere instalarlos.
+
+## Pruebas funcionales y visuales
+
+El complemento de navegador no obtuvo acceso a la ventana personal de Edge. La verificación se realizó en sesiones aisladas de **Chrome for Testing 158.0.8127.88**, con Playwright, consola y WebGL reales. Las capturas comparables se obtuvieron con el motor NVIDIA Direct3D 11. La versión anterior se cargó desde una copia temporal de la revisión inicial.
+
+| Resolución | Antes | Después |
+|---|---|---|
+| 1366 × 768 | [Abrir](docs/evidencias_interfaz/antes-1366x768.png) | [Abrir](docs/evidencias_interfaz/despues-1366x768.png) |
+| 1920 × 1080 | [Abrir](docs/evidencias_interfaz/antes-1920x1080.png) | [Abrir](docs/evidencias_interfaz/despues-1920x1080.png) |
+| 2560 × 1440 | [Abrir](docs/evidencias_interfaz/antes-2560x1440.png) | [Abrir](docs/evidencias_interfaz/despues-2560x1440.png) |
+
+Las tres resoluciones conservaron el visor y los controles dentro del documento. Se inspeccionaron las imágenes y se corrigieron el patrón del agua a distancia y el encuadre al ampliar el cuaderno. También se capturaron la reproducción y la validación analítica. [Escena en marcha](docs/evidencias_interfaz/en-marcha-1920x1080.png) · [Validación con gráfica y tablas](docs/evidencias_interfaz/validacion-1366x768.png)
+
+- Carga directa, inicio, pausa, avance de un segundo, reinicio, modo demo y cambio de modo. El recorrido de reproducción completo coincidió con el resultado directo del motor.
+- Cambio de cámaras, desplazamiento por teclado, seguimiento existente, leyenda y capas, paneles plegables, inmersión y entrada y salida de pantalla completa.
+- Importación y exportación de JSON, aplicación de parámetros, restauración de valores, selección en tabla y filtro de eventos.
+- Monte Carlo interactivo de prueba con tres niveles y diez corridas por nivel, descarga de CSV, sensibilidad con dos valores y validación analítica con sus tablas y gráficas.
+- Cuatro reinicios consecutivos tras una corrida. Los cuatro dejaron cero entidades gráficas dinámicas, cero interceptores y cero efectos pendientes. El contador de Three.js permaneció en **32 geometrías y 7 texturas** después de cada reinicio.
+- Cero errores de página o consola en la aplicación final durante la prueba, `gl.getError() = 0` y cero solicitudes de recursos externos en apertura directa. Se probó además el avance en el tablero 2D iniciando el navegador con WebGL deshabilitado.
+
+## Rendimiento observado
+
+PERFIL_MEDIDO
+
+Las mediciones corresponden a intervalos entre callbacks de animación durante la reproducción. El percentil 95 describe el tiempo que no superó el 95 % de los cuadros de la muestra. El límite del navegador de pruebas fue de aproximadamente 60 cuadros por segundo. Equipos, controladores, escalado de pantalla y cargas diferentes pueden producir resultados distintos.
+
+Los perfiles limitan el DPR a 0,75 / 1 / 1,5 / 2 y usan mapas de sombra de 1024 / 1536 / 2048 en medio / alto / ultra. Bajo desactiva sombras, reduce la malla del agua y simplifica la lectura de normales. La vista en pausa vuelve a dibujarse cuando cambian la cámara, el tamaño, los recursos o los efectos.
+
+## Integridad científica
+
+| Comprobación | Antes | Después |
+|---|---:|---:|
+| Parámetros | 88 | 88 |
+| Semilla de la demostración | 20261120 | 20261120 |
+| Monte Carlo principal, 1000 corridas por nivel, Nₐ = 5 | 96,2 % | 96,2 % |
+| Monte Carlo principal, Nₐ = 10 | 91,1 % | 91,1 % |
+| Monte Carlo principal, Nₐ = 20 | 21,3 % | 21,3 % |
+| Orden RK4 / Euler | 4,001 / 1,002 | 4,001 / 1,002 |
+| Transición ENG → FAL → ENG | Observada | Observada |
+| IDs del verificador | 50 presentes | 50 presentes |
+
+`node tools/verificar.js` devolvió **VERIFICACION INTEGRAL OK** antes y después. En este entorno de Windows se suministraron las opciones de Node `--preserve-symlinks --preserve-symlinks-main` para resolver la ruta de entrada dentro del espacio de trabajo. Las pruebas permanecieron intactas.
+
+El verificador comprueba la reproducibilidad de la demo y lee los resúmenes publicados de Monte Carlo y de convergencia. Como contraste adicional, se repitieron **3000 corridas** del Monte Carlo principal en memoria, con la base de semillas original 1000. Las tres proporciones coincidieron exactamente. La demo mantuvo ocho neutralizaciones, dos fallos, dos reenganches y supervivencia.
+
+Se contrastaron por SHA-256 las 54 filas de sensibilidad de seis parámetros, la comparación ambiental auxiliar de 300 corridas, el archivo histórico NDBC 42058 y el resto de los archivos protegidos. La serie de sensibilidad completa y la comparación ambiental se verificaron por integridad de archivos. La ejecución de sensibilidad en el navegador fue una prueba funcional más pequeña.
+
+<details><summary>Manifiesto SHA-256 inicial y final · 34 coincidencias</summary>
+
+| Archivo | SHA-256 idéntico en ambas lecturas |
+|---|---|
+| `config.json` | `93a5a7be7997e4e9afb5c6e8447d307f1c285c51846df802522f35f4571a1d1f` |
+| `js/config.js` | `c0b450c11eff6437827d3db493e0ad378bd55e4688093704a0a2088b53985391` |
+| `js/fisica.js` | `22dfdabbe2d4a2878de0e364cc1b41eca53df2a7fb11146728b4049ecab37d42` |
+| `js/motor.js` | `12a7942cf5ae0de492f3f966450b08cea36257f1cf59690ba0ebcab1098f04d8` |
+| `js/montecarlo.js` | `54ac5de9568ecaff565489473beb0c02b40aa5701cb18787602df1b0104681c1` |
+| `js/rng.js` | `5c30485174270ebddff6bf9975ff937aa13603a4b6e84ae35f58f7525c3fa774` |
+| `LEEME.md` | `26bb8cd7c4fe0d188e8992abe2fe18d4a6f191f233f70560299f603de411473a` |
+| `LEEME.pdf` | `ed7883826fd6822884259ec402e6aad31acbaad6fd193cfcb84e701165969212` |
+| `SUSTENTACION.md` | `b21bb19eddebbe3ff7f5b54a38ceae8560bee115fb02d0ed781674bd51a8e02c` |
+| `SUSTENTACION.pdf` | `2671881d77b0b4fc3e6191748cba9fe01c5d18ad6bf2939a0e9bcd0b34c1a681` |
+| `Documento_Referencia_Batalla_Naval.pdf` | `29b0d0b13e3abfb9485b7fd74ff05d61b5263c61c58019142939f190caf429d4` |
+| `tools/analizar_boya.py` | `b049a5b81d95901b0a7425a97cc70aae623fca3210d5692a69a80603daa7dd48` |
+| `tools/cargar.js` | `96749d063712ca86aa0cc17d6589e64afe56889778218418fc4fb0334415ddf7` |
+| `tools/experimentos.js` | `46cc9782757ebe64caf6ca7a8a6122c5f1c1991484f50519f2eef5124820ab47` |
+| `tools/figuras.py` | `07c316afd549283cb961573ec7642d29e9ee284b4d1110a6d141eeb20a4f8489` |
+| `tools/generar_documentos.py` | `e566f5a5534ad4f02617b7f2633681616afecfd60d2ea432c1e774c912c14f0d` |
+| `tools/render_diagramas.py` | `0e4a6e3f0d251b67ca880dc2e566c23d861acc4f6ad2a4d46b7b4e2658536c62` |
+| `tools/verificar.js` | `5d769319a1e9389c33a4aa71be1c57e279ba377328bb33cfe858b7a21b0ed298` |
+| `tools/diagramas/arquitectura.dot` | `497307d30aa09ae436e5ff9ec73fff0eb7ac82164efc869145425f0b8e04621b` |
+| `tools/diagramas/control_fuego.dot` | `7ac285ecb80510ec1307d1bd77cdd86250a03e375400c7ec6f0d30646eae620c` |
+| `tools/diagramas/estados.dot` | `0510283d18e3337060f48b93834dfa79649ce244e15fa467de16defee0189435` |
+| `datos/42058h2023.txt.gz` | `dbf3daa393c4abd19161f4dc472a1f5b7690f01040eba288ef08b5f6540a6c02` |
+| `resultados/boya_42058_resumen.json` | `297e06c8daa19bcf30ae93e8731abb432f0ce84e13340144bea8b9d33176549f` |
+| `resultados/comparacion_boya.csv` | `80fb7a46d1438231fca1c8e5b9e068ee4621344ffa868400eaea04a799d8a66b` |
+| `resultados/curva_supervivencia.csv` | `345481008ad3e21f2a94e8bcad64d3ab0615446b5cdd70a95a51084fa24f6b16` |
+| `resultados/deterministico.csv` | `297d41216b134caad5554453a7e15d7ade2700515342721ef7371f3890141450` |
+| `resultados/deterministico_trazas.json` | `03a7c68bb86ddfc27c96737f2aa0712f9f40bed8e1c853a6985f0a7e6ec91293` |
+| `resultados/montecarlo_corridas.csv` | `d86cba5d846c1655623ffb8bbeb971b94738f2265af9d0cd60582afb64505a46` |
+| `resultados/montecarlo_resumen.json` | `69996b66ff603619ecb7f582e28dbe70d6a00a5aa1eb9b55e976a2f68f258df4` |
+| `resultados/sensibilidad.csv` | `d8271086ec2786b0e44dacb0d19e6860b8b4eceab520b615def1f6cd33b27095` |
+| `resultados/validacion_arrastre.csv` | `98910ed9f866830f97fca4affd99f2bc3e501f7151da4dabe648b386f3663051` |
+| `resultados/validacion_dt_simulacion.csv` | `b6acccc8ac41d8817d20f710072dc72c955011a16bb66c5be6006b10e0c95bf4` |
+| `resultados/validacion_resumen.json` | `643394f0565fcc422831e8737e7103201a4bceae7e373b7d19fde75199f32118` |
+| `resultados/validacion_vacio.csv` | `b989910162dc320bb97184900c1243a0fb86b80b5b58fa362880888dda68516e` |
+
+</details>
+
+## Alcance visual y limitaciones
+
+La estela y la espuma son aproximaciones de superficie. El agua refleja el entorno fotográfico y oscurece el contacto con el casco. Una reflexión completa del buque exigiría un paso de renderizado adicional. La panorámica representa una iluminación diurna fija. Las pruebas de navegador cubren Chromium, apertura local y respaldo 2D. La duración de los ensayos de rendimiento se limita a los intervalos indicados en la tabla.
+

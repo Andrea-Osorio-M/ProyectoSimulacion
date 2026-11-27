@@ -6,8 +6,8 @@
   const CH = (G.CH = G.CH || {});
 
   const COLOR = {
-    agua: '#d9e4e8', tinta: '#10304a', tinta2: '#4a6273', tinta3: '#6f8593',
-    reticula: '#a9bfca', rojo: '#c8102e', amarillo: '#e8a600', verde: '#1e7f4f', azul: '#2a78d6',
+    agua: '#102a35', tinta: '#c4dedc', tinta2: '#a8c6cb', tinta3: '#749ca4',
+    reticula: '#254550', rojo: '#c8102e', amarillo: '#e8a600', verde: '#1e7f4f', azul: '#2a78d6',
     estado: { ESP: '#c4cfd5', ND: '#7c8c96', RAS: '#2a78d6', EVA: '#6250d6', EVAl: '#d63384', ENG: '#e8a600', FAL: '#e65100', NEU: '#1e7f4f', IMP: '#c8102e' },
   };
   const STENCIL = "'Saira Stencil', 'Arial Narrow', sans-serif";
@@ -15,12 +15,13 @@
 
   function prepararLienzo(cv) {
     const r = cv.getBoundingClientRect();
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
     const w = Math.max(10, Math.round(r.width));
     const h = Math.max(10, Math.round(r.height));
-    if (cv.width !== w * dpr || cv.height !== h * dpr) {
-      cv.width = w * dpr;
-      cv.height = h * dpr;
+    const ancho = Math.round(w * dpr), alto = Math.round(h * dpr);
+    if (cv.width !== ancho || cv.height !== alto) {
+      cv.width = ancho;
+      cv.height = alto;
     }
     const ctx = cv.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -131,12 +132,12 @@
     ctx.moveTo(cx, cy);
     ctx.arc(cx, cy, largo, ang - Math.PI / 2 - grad, ang - Math.PI / 2);
     ctx.closePath();
-    ctx.fillStyle = 'rgba(16,48,74,0.07)';
+    ctx.fillStyle = 'rgba(112,197,180,0.10)';
     ctx.fill();
     ctx.beginPath();
     ctx.moveTo(cx, cy);
     ctx.lineTo(cx + largo * Math.sin(ang), cy - largo * Math.cos(ang));
-    ctx.strokeStyle = 'rgba(16,48,74,0.45)';
+    ctx.strokeStyle = 'rgba(112,197,180,0.53)';
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
