@@ -1,0 +1,58 @@
+{
+  "fuente": "NOAA National Data Buoy Center (NDBC), archivo stdmet 42058h2023.txt.gz",
+  "estacion": "42058 (Central Caribbean — 210 NM SSE de Kingston)",
+  "ubicacion": {
+    "lat_N": 14.114,
+    "lon_W": 75.949,
+    "profundidad_m": 3953,
+    "altura_anemometro_m": 4.1
+  },
+  "periodo": {
+    "inicio": "2023-04-13 20:10 UTC",
+    "fin": "2023-12-31 23:50 UTC",
+    "registros_totales": 37712
+  },
+  "limpieza": "Descarte de banderas NDBC de dato faltante (WDIR >= 999; WSPD/GST/WVHT/DPD/APD >= 99.0 o <= 0 en ola)",
+  "conteos_validos": {
+    "WSPD": 37703,
+    "WDIR": 37703,
+    "GST_pares": 37703,
+    "WVHT": 12551,
+    "DPD": 12551,
+    "APD": 12551
+  },
+  "viento": {
+    "factor_ajuste_10m_Hsu1994": 1.103046385268695,
+    "media_4_1m_ms": 7.599790467602048,
+    "mediana_4_1m_ms": 8.0,
+    "media_10m_ms": 8.382921404087924,
+    "mediana_10m_ms": 8.82437108214956,
+    "de_10m_ms": 2.9692492649040148,
+    "weibull_mle_10m": {
+      "k": 3.1882502125985246,
+      "c_ms": 9.331417233812923
+    },
+    "direccion_media_desde_deg": 78.79177852533792,
+    "direccion_media_hacia_deg": 258.7917785253379,
+    "rafaga_sobre_media_10m_ms": 2.098365602942334,
+    "rafaga_sobre_de_10m_ms": 0.7998339278874342,
+    "pct_en_0_15_ms": 99.98939076466064
+  },
+  "oleaje": {
+    "media_m": 1.661713010915465,
+    "mediana_empirica_m": 1.64,
+    "de_m": 0.7163233801026591,
+    "min_m": 0.28,
+    "max_m": 4.22,
+    "p05_m": 0.57,
+    "p95_m": 2.92,
+    "lognormal_mle": {
+      "mediana_m": 1.4899312920041057,
+      "sigma_ln": 0.4954255679100569
+    },
+    "dpd_media_s": 7.275641781531352,
+    "dpd_mediana_s": 7.14,
+    "apd_media_s": 5.2007099035933395,
+    "pct_en_WMO_3_4_0_5_a_2_5m": 83.55509521153694
+  }
+}

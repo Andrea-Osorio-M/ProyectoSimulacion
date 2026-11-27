@@ -1,0 +1,33 @@
+digraph cf {
+  graph [rankdir=TB, fontname="IBM Plex Sans", bgcolor="white", pad=0.3, nodesep=0.4, ranksep=0.35, dpi=200];
+  node  [fontname="IBM Plex Sans", fontsize=12, color="#10304a", fontcolor="#10304a", penwidth=1.3];
+  edge  [fontname="IBM Plex Sans", fontsize=10.5, color="#4a6273", fontcolor="#10304a", arrowsize=0.8];
+  ini   [label="Cada T_fc = 0,1 s", shape=box, style="rounded,filled", fillcolor="#10304a", fontcolor="white"];
+  cand  [label="Candidatas: amenazas en Evaluada o Fallo,\nclasificadas letales y con predicción", shape=box, style="rounded,filled", fillcolor="#eef3f5"];
+  tti   [label="¿TTI ≥ TTI_min?", shape=diamond, style=filled, fillcolor="#ffffff"];
+  desc  [label="Descartar: no hay tiempo\n(se registra el descarte)", shape=box, style="rounded,filled", fillcolor="#f8dde1"];
+  pip   [label="Buscar PIP: primer punto de la trayectoria\npredicha con t_L + d/v_i ≤ t_k", shape=box, style="rounded,filled", fillcolor="#eef3f5"];
+  rpip  [label="¿d_PIP ≤ R_PIP?", shape=diamond, style=filled, fillcolor="#ffffff"];
+  esp   [label="Esperar al siguiente ciclo\n(todavía fuera de alcance)", shape=box, style="rounded,filled", fillcolor="#ffffff"];
+  ord   [label="Ordenar por TTI ascendente\n(la más urgente primero)", shape=box, style="rounded,filled", fillcolor="#eef3f5"];
+  rec   [label="¿Inventario > 0 ∧ canales < C_can\n∧ lanzador libre?", shape=diamond, style=filled, fillcolor="#ffffff"];
+  fin   [label="Fin del ciclo", shape=box, style="rounded"];
+  asig  [label="Asignar interceptor → Enganchada\nlanzador ocupado hasta t + τ_fc + t_rec", shape=box, style="rounded,filled", fillcolor="#fdf0cc"];
+  lat   [label="Esperar latencia τ_fc", shape=box, style="rounded,filled", fillcolor="#fdf0cc"];
+  viva  [label="¿La amenaza sigue en vuelo?", shape=diamond, style=filled, fillcolor="#ffffff"];
+  dev   [label="Cancelar disparo:\ninterceptor vuelve al inventario", shape=box, style="rounded"];
+  lan   [label="Lanzar hacia el PIP recalculado", shape=box, style="rounded,filled", fillcolor="#dcefe5"];
+  ini -> cand -> tti;
+  tti -> desc [label="no"];
+  tti -> pip  [label="sí"];
+  pip -> rpip;
+  rpip -> esp [label="no"];
+  rpip -> ord [label="sí"];
+  ord -> rec;
+  rec -> fin  [label="no"];
+  rec -> asig [label="sí"];
+  asig -> rec [label="siguiente candidata", style=dashed];
+  asig -> lat -> viva;
+  viva -> dev [label="no"];
+  viva -> lan [label="sí"];
+}

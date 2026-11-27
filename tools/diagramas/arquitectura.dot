@@ -1,0 +1,17 @@
+digraph arq {
+  graph [rankdir=LR, fontname="IBM Plex Sans", bgcolor="white", pad=0.3, nodesep=0.3, ranksep=0.6, dpi=200, compound=true];
+  node  [shape=box, style="rounded,filled", fontname="IBM Plex Sans", fontsize=11.5, color="#10304a", fillcolor="#ffffff", fontcolor="#10304a"];
+  edge  [color="#4a6273", arrowsize=0.7, fontname="IBM Plex Sans", fontsize=10];
+  subgraph cluster_amb { label="Ambiente"; fontname="IBM Plex Sans"; fontsize=13; style="rounded,filled"; fillcolor="#e6f3ee"; color="#1baf7a";
+    g [label="g, ρ(z), horizonte\n(determinables)"]; vto [label="Viento Weibull\n+ ráfagas OU"]; ola [label="Oleaje H_s\nlognormal"]; clu [label="Clutter: falsas\nalarmas Poisson"]; }
+  subgraph cluster_atq { label="Ataque"; fontname="IBM Plex Sans"; fontsize=13; style="rounded,filled"; fillcolor="#fdeee6"; color="#eb6834";
+    bal [label="Balísticas\ngravedad + arrastre (RK4)"]; ras [label="Rasantes\nODE arrastre/empuje/guiado"]; sat [label="Saturación\nN_a, Δt_a"]; }
+  subgraph cluster_def { label="Defensa"; fontname="IBM Plex Sans"; fontsize=13; style="rounded,filled"; fillcolor="#e6effa"; color="#2a78d6";
+    rad [label="Radar: alcance, horizonte,\nbarrido, capacidad"]; trk [label="Seguimiento α–β\ny predicción"]; fc [label="Control de fuego:\nlatencia, TTI, prioridad"]; inte [label="Interceptor\n(reglas de juego)"]; }
+  fsm [label="Máquina de estados\npor amenaza", fillcolor="#10304a", fontcolor="white"];
+  sat -> bal; sat -> ras;
+  vto -> bal; vto -> ras; ola -> rad; clu -> rad; g -> bal; g -> rad;
+  bal -> rad; ras -> rad; rad -> trk -> fc -> inte;
+  inte -> bal [label="captura", style=dashed]; inte -> ras [style=dashed];
+  trk -> fsm; fc -> fsm; inte -> fsm; bal -> fsm [style=dotted]; ras -> fsm [style=dotted];
+}

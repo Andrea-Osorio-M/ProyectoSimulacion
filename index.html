@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Batalla Naval — Cúpula de Hierro Naval · Simulación por Computador</title>
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<header class="cabecera">
+  <div class="marca">
+    <h1>Batalla Naval</h1>
+    <p>Simulación de la Cúpula de Hierro Naval: defensa, ataque y ambiente</p>
+  </div>
+  <div class="grupos">
+    <fieldset class="grupo">
+      <legend>Escenario</legend>
+      <label>Modo
+        <select id="c-modo">
+          <option value="estocastico">Estocástico</option>
+          <option value="deterministico">Determinístico</option>
+        </select>
+      </label>
+      <label>Semilla
+        <input id="c-semilla" type="number" min="0" step="1">
+      </label>
+      <button id="b-semilla" class="sec" title="Generar una semilla nueva y reiniciar">Nueva semilla</button>
+      <label>Amenazas
+        <input id="c-na" type="number" min="1" max="60" step="1">
+      </label>
+      <button id="b-demo" class="sec" title="Cargar escenario curado para sustentación (Estocástico, semilla 20261120, N_a = 10)">Modo Demo</button>
+    </fieldset>
+    <fieldset class="grupo">
+      <legend>Reproducción</legend>
+      <button id="b-play" class="prim">Iniciar</button>
+      <button id="b-paso" class="sec" title="Avanzar 1 segundo simulado">Avanzar 1 s</button>
+      <button id="b-reiniciar" class="sec">Reiniciar</button>
+      <label>Velocidad
+        <select id="c-vel">
+          <option value="1">×1</option>
+          <option value="5">×5</option>
+          <option value="10" selected>×10</option>
+          <option value="20">×20</option>
+          <option value="50">×50</option>
+        </select>
+      </label>
+    </fieldset>
+  </div>
+</header>
+
+<section class="indicadores" aria-live="polite">
+  <div><span>Tiempo / Δt / Rest.</span><strong id="e-t">0,0 s</strong></div>
+  <div class="con-barra"><span>Interceptores</span><strong id="e-inv">—</strong><i class="barra"><b id="e-inv-barra"></b></i></div>
+  <div><span>Canales / Tracks</span><strong id="e-can">—</strong></div>
+  <div><span>Neutralizadas</span><strong id="e-neu" class="ok">0</strong></div>
+  <div><span>Fallos / Re-eng.</span><strong id="e-fal">0 / 0</strong></div>
+  <div><span>Impactos (L / I)</span><strong id="e-let">0 / 0</strong></div>
+  <div><span>Ola H<sub>s</sub> / Viento</span><strong id="e-hs">—</strong></div>
+  <div><span>Semilla</span><strong id="e-seed">—</strong></div>
+  <div class="veredicto" id="e-fin" hidden></div>
+</section>
+
+<main class="principal">
+  <section class="visor" aria-label="Escena de la simulación">
+    <div id="escena" class="escena3d"></div>
+    <canvas id="lienzo-2d" class="lienzo-2d" hidden aria-label="Tablero 2D"></canvas>
+
+    <div class="hud hud-camara" role="group" aria-label="Vista de cámara">
+      <button data-cam="perspectiva" class="activo">Perspectiva</button>
+      <button data-cam="cenital">Cenital</button>
+      <button data-cam="lateral">Lateral</button>
+      <button data-cam="seguir" title="Selecciona una amenaza para seguirla">Seguir amenaza</button>
+    </div>
+
+    <figure class="hud hud-mapa">
+      <canvas id="minimapa" aria-label="Tablero 2D: vista superior ±40 km"></canvas>
+      <figcaption>Tablero ±40 km</figcaption>
+    </figure>
+
+    <div class="hud hud-leyenda">
+      <ul class="estados" aria-label="Colores de estado">
+        <li><span class="ficha" data-e="ND">No detectada</span></li>
+        <li><span class="ficha" data-e="RAS">Rastreada</span></li>
+        <li><span class="ficha" data-e="EVA">Evaluada (inocua)</span></li>
+        <li><span class="ficha" data-e="EVAl">Evaluada (letal)</span></li>
+        <li><span class="ficha" data-e="ENG">Enganchada</span></li>
+        <li><span class="ficha" data-e="FAL">Fallo / Re-eng.</span></li>
+        <li><span class="ficha" data-e="NEU">Neutralizada</span></li>
+        <li><span class="ficha" data-e="IMP">Impacto</span></li>
+      </ul>
+      <ul class="formas" aria-label="Formas">
+        <li><i class="ico cono"></i>Balística</li>
+        <li><i class="ico rasante"></i>Rasante</li>
+        <li><i class="ico pt"></i>Interceptor</li>
+        <li><i class="ico det"></i>Detección</li>
+        <li><i class="ico pip"></i>PIP / Guiado</li>
+        <li><i class="ico anillo"></i>Impacto predicho</li>
+      </ul>
+    </div>
+    <p class="hud-ayuda">Arrastra para girar · clic derecho para desplazar · rueda para acercar · clic en una amenaza para seleccionarla</p>
+  </section>
+
+  <aside class="panel">
+    <nav class="pestanas" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="t-amenazas">Amenazas</button>
+      <button role="tab" aria-selected="false" data-tab="t-param">Parámetros</button>
+      <button role="tab" aria-selected="false" data-tab="t-mc">Monte Carlo</button>
+      <button role="tab" aria-selected="false" data-tab="t-val">Validación</button>
+      <button role="tab" aria-selected="false" data-tab="t-bitacora">Bitácora</button>
+    </nav>
+
+    <div id="t-amenazas" class="hoja" role="tabpanel">
+      <div id="resumen-estados" class="resumen-estados"></div>
+      <div id="detalle" class="ficha-amenaza"></div>
+      <table class="tabla" id="tabla-amenazas">
+        <thead><tr><th>N.º</th><th>Tipo</th><th>Estado</th><th>Clase</th><th class="num">Dist. km</th><th class="num">Alt. m</th><th class="num">TTI s</th><th class="num">Eng.</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div id="t-param" class="hoja" role="tabpanel" hidden>
+      <p class="ayuda">Los cambios se aplican al reiniciar la simulación. No hace falta recompilar.</p>
+      <div class="acciones">
+        <button id="b-aplicar" class="prim">Aplicar y reiniciar</button>
+        <button id="b-defecto" class="sec">Valores por defecto</button>
+        <button id="b-exportar" class="sec">Exportar JSON</button>
+        <label class="boton sec">Importar JSON<input id="f-importar" type="file" accept=".json,application/json" hidden></label>
+      </div>
+      <form id="form-param" class="form-param"></form>
+    </div>
+
+    <div id="t-mc" class="hoja" role="tabpanel" hidden>
+      <h2>Supervivencia por nivel de saturación</h2>
+      <div class="fila-campos">
+        <label>Corridas por nivel <input id="mc-n" type="number" min="10" max="5000" value="200"></label>
+        <label>Niveles de N<sub>a</sub> <input id="mc-niveles" type="text" value="5, 10, 20"></label>
+        <label>Semilla base <input id="mc-semilla" type="number" value="1000"></label>
+      </div>
+      <div class="acciones">
+        <button id="b-mc" class="prim">Ejecutar Monte Carlo</button>
+        <button id="b-mc-csv" class="sec" disabled>Descargar CSV</button>
+      </div>
+      <div class="progreso" id="p-mc" hidden><div class="barra"><i></i></div><span></span></div>
+      <div id="mc-grafico" class="grafico"></div>
+      <table class="tabla" id="mc-tabla" hidden>
+        <thead><tr><th class="num">N_a</th><th class="num">Corridas</th><th class="num">Superv.</th><th class="num">IC 95 %</th><th class="num">Tasa neut.</th><th class="num">Letales</th><th class="num">Interc.</th><th>Determinístico</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="ayuda">Usa los parámetros actuales en modo estocástico. Cada corrida i usa la semilla base + i, la misma en todos los niveles. El intervalo es de Wilson al 95 %.</p>
+
+      <h2>Análisis de sensibilidad</h2>
+      <div class="fila-campos">
+        <label>Parámetro <select id="sen-param"></select></label>
+        <label>Valores <input id="sen-valores" type="text" value="0, 1, 2, 3, 4, 6"></label>
+        <label>N<sub>a</sub> <input id="sen-na" type="text" value="10, 20"></label>
+        <label>Corridas <input id="sen-n" type="number" min="10" max="5000" value="100"></label>
+      </div>
+      <div class="acciones">
+        <button id="b-sen" class="prim">Ejecutar sensibilidad</button>
+      </div>
+      <div class="progreso" id="p-sen" hidden><div class="barra"><i></i></div><span></span></div>
+      <div id="sen-grafico" class="grafico"></div>
+    </div>
+
+    <div id="t-val" class="hoja" role="tabpanel" hidden>
+      <h2>Validación determinística del integrador</h2>
+      <p class="ayuda">Compara el integrador numérico del motor (RK4 y Euler) frente a soluciones analíticas exactas sin viento ni ruido: (a) tiro parabólico en vacío y (b) caída vertical con arrastre cuadrático.</p>
+      <div class="acciones">
+        <button id="b-val" class="prim">Ejecutar validación analítica</button>
+      </div>
+      <div id="val-resumen" class="ayuda"></div>
+      <div id="val-grafico" class="grafico"></div>
+      <table class="tabla" id="val-tabla-vacio" hidden>
+        <thead><tr><th>Método</th><th class="num">Δt [s]</th><th class="num">Err. pos. máx [m]</th><th class="num">Err. alc. abs [m]</th><th class="num">Err. rel. [%]</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <h2 id="val-tit-arr" hidden>Caída vertical con arrastre cuadrático (t = 30 s)</h2>
+      <table class="tabla" id="val-tabla-arr" hidden>
+        <thead><tr><th>Método</th><th class="num">Δt [s]</th><th class="num">|z − z_ana| [m]</th><th class="num">Err. rel. z [%]</th><th class="num">|v − v_ana| [m/s]</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div id="t-bitacora" class="hoja" role="tabpanel" hidden>
+      <div class="acciones">
+        <label>Filtrar <input id="bit-filtro" type="search" placeholder="Ej.: Amenaza 3, Interceptor, LETAL"></label>
+      </div>
+      <ol id="bitacora" class="bitacora"></ol>
+    </div>
+  </aside>
+</main>
+
+<script src="js/vendor/three.bundle.js"></script>
+<script src="js/rng.js"></script>
+<script src="js/config.js"></script>
+<script src="js/fisica.js"></script>
+<script src="js/motor.js"></script>
+<script src="js/montecarlo.js"></script>
+<script src="js/render.js"></script>
+<script src="js/escena3d.js"></script>
+<script src="js/graficos.js"></script>
+<script src="js/interfaz.js"></script>
+</body>
+</html>

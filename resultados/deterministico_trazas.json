@@ -1,0 +1,2312 @@
+{
+  "5": {
+    "eventos": [
+      {
+        "t": 5.02,
+        "texto": "Amenaza 1: En espera → No detectada [LANZAMIENTO]. Lanzamiento (balística) a 18.8 km"
+      },
+      {
+        "t": 5.24,
+        "texto": "Amenaza 1: No detectada → Rastreada [DETECCION_INICIAL]. Primera detección: se abre track"
+      },
+      {
+        "t": 7.24,
+        "texto": "Amenaza 1: Rastreada → Evaluada [CONFIRMACION_TRACK]. Evaluada inocua (TTI 68.3 s)"
+      },
+      {
+        "t": 8.02,
+        "texto": "Amenaza 2: En espera → No detectada [LANZAMIENTO]. Lanzamiento (balística) a 25.0 km"
+      },
+      {
+        "t": 8.18,
+        "texto": "Amenaza 2: No detectada → Rastreada [DETECCION_INICIAL]. Primera detección: se abre track"
+      },
+      {
+        "t": 10.18,
+        "texto": "Amenaza 2: Rastreada → Evaluada [CONFIRMACION_TRACK]. Evaluada inocua (TTI 80.3 s)"
+      },
+      {
+        "t": 11.02,
+        "texto": "Amenaza 3: En espera → No detectada [LANZAMIENTO]. Lanzamiento (rasante) a 32.5 km"
+      },
+      {
+        "t": 14.02,
+        "texto": "Amenaza 4: En espera → No detectada [LANZAMIENTO]. Lanzamiento (balística) a 16.2 km"
+      },
+      {
+        "t": 14.28,
+        "texto": "Amenaza 4: No detectada → Rastreada [DETECCION_INICIAL]. Primera detección: se abre track"
+      },
+      {
+        "t": 16.28,
+        "texto": "Amenaza 4: Rastreada → Evaluada [CONFIRMACION_TRACK]. Evaluada inocua (TTI 62.9 s)"
+      },
+      {
+        "t": 17.02,
+        "texto": "Amenaza 5: En espera → No detectada [LANZAMIENTO]. Lanzamiento (rasante) a 36.6 km"
+      },
+      {
+        "t": 24.24,
+        "texto": "Amenaza 3: No detectada → Rastreada [DETECCION_INICIAL]. Primera detección: se abre track"
+      },
+      {
+        "t": 26.24,
+        "texto": "Amenaza 3: Rastreada → Evaluada [CONFIRMACION_TRACK]. Evaluada letal (TTI 127.9 s)"
+      },
+      {
+        "t": 32.24,
+        "texto": "Amenaza 1 reclasificada: inocua → letal"
+      },
+      {
+        "t": 39.28,
+        "texto": "Amenaza 4 reclasificada: inocua → letal"
+      },
+      {
+        "t": 41.18,
+        "texto": "Amenaza 2 reclasificada: inocua → letal"
+      },
+      {
+        "t": 46.9,
+        "texto": "Amenaza 1: Evaluada → Enganchada [ASIGNACION_INTERCEPTOR]. Interceptor asignado desde lanzador 1 (TTI 26.2 s)"
+      },
+      {
+        "t": 48.18,
+        "texto": "Amenaza 5: No detectada → Rastreada [DETECCION_INICIAL]. Primera detección: se abre track"
+      },
+      {
+        "t": 48.9,
+        "texto": "Interceptor 1 lanzado contra amenaza 1"
+      },
+      {
+        "t": 49.4,
+        "texto": "Amenaza 4: Evaluada → Enganchada [ASIGNACION_INTERCEPTOR]. Interceptor asignado desde lanzador 2 (TTI 27.7 s)"
+      },
+      {
+        "t": 50.18,
+        "texto": "Amenaza 5: Rastreada → Evaluada [CONFIRMACION_TRACK]. Evaluada inocua (TTI 127.2 s)"
+      },
+      {
+        "t": 51.4,
+        "texto": "Interceptor 2 lanzado contra amenaza 4"
+      },
+      {
+        "t": 57.36,
+        "texto": "Amenaza 1: Enganchada → Neutralizada [INTERCEPCION_EXITOSA]. Neutralizada por interceptor 1 (d = 14.0 m)"
+      },
+      {
+        "t": 59.88,
+        "texto": "Amenaza 4: Enganchada → Neutralizada [INTERCEPCION_EXITOSA]. Neutralizada por interceptor 2 (d = 18.5 m)"
+      },
+      {
+        "t": 62.7,
+        "texto": "Amenaza 2: Evaluada → Enganchada [ASIGNACION_INTERCEPTOR]. Interceptor asignado desde lanzador 1 (TTI 24.4 s)"
+      },
+      {
+        "t": 64.7,
+        "texto": "Interceptor 3 lanzado contra amenaza 2"
+      },
+      {
+        "t": 73.34,
+        "texto": "Amenaza 2: Enganchada → Neutralizada [INTERCEPCION_EXITOSA]. Neutralizada por interceptor 3 (d = 14.3 m)"
+      },
+      {
+        "t": 75.18,
+        "texto": "Amenaza 5 reclasificada: inocua → letal"
+      },
+      {
+        "t": 121.3,
+        "texto": "Amenaza 3: Evaluada → Enganchada [ASIGNACION_INTERCEPTOR]. Interceptor asignado desde lanzador 1 (TTI 32.9 s)"
+      },
+      {
+        "t": 123.32,
+        "texto": "Interceptor 4 lanzado contra amenaza 3"
+      },
+      {
+        "t": 131.78,
+        "texto": "Amenaza 3: Enganchada → Neutralizada [INTERCEPCION_EXITOSA]. Neutralizada por interceptor 4 (d = 6.5 m)"
+      },
+      {
+        "t": 144.7,
+        "texto": "Amenaza 5: Evaluada → Enganchada [ASIGNACION_INTERCEPTOR]. Interceptor asignado desde lanzador 1 (TTI 32.7 s)"
+      },
+      {
+        "t": 146.7,
+        "texto": "Interceptor 5 lanzado contra amenaza 5"
+      },
+      {
+        "t": 155.18,
+        "texto": "Amenaza 5: Enganchada → Neutralizada [INTERCEPCION_EXITOSA]. Neutralizada por interceptor 5 (d = 8.7 m)"
+      },
+      {
+        "t": 155.18,
+        "texto": "Fin: el buque SOBREVIVE"
+      }
+    ],
+    "amenazas": [
+      {
+        "id": 1,
+        "tipo": "balistica",
+        "estadoFinal": "NEU",
+        "clasif": "letal",
+        "enganches": 1,
+        "impactoLetal": false,
+        "historial": [
+          {
+            "t": 5.02,
+            "de": "ESP",
+            "a": "ND",
+            "motivo": "Lanzamiento (balística) a 18.8 km"
+          },
+          {
+            "t": 5.24,
+            "de": "ND",
+            "a": "RAS",
+            "motivo": "Primera detección: se abre track"
+          },
+          {
+            "t": 7.24,
+            "de": "RAS",
+            "a": "EVA",
+            "motivo": "Evaluada inocua (TTI 68.3 s)"
+          },
+          {
+            "t": 46.9,
+            "de": "EVA",
+            "a": "ENG",
+            "motivo": "Interceptor asignado desde lanzador 1 (TTI 26.2 s)"
+          },
+          {
+            "t": 57.36,
+            "de": "ENG",
+            "a": "NEU",
+            "motivo": "Neutralizada por interceptor 1 (d = 14.0 m)"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "tipo": "balistica",
+        "estadoFinal": "NEU",
+        "clasif": "letal",
+        "enganches": 1,
+        "impactoLetal": false,
+        "historial": [
+          {
+            "t": 8.02,
+            "de": "ESP",
+            "a": "ND",
+            "motivo": "Lanzamiento (balística) a 25.0 km"
+          },
+          {
+            "t": 8.18,
+            "de": "ND",
+            "a": "RAS",
+            "motivo": "Primera detección: se abre track"
+          },
+          {
+            "t": 10.18,
+            "de": "RAS",
+            "a": "EVA",
+            "motivo": "Evaluada inocua (TTI 80.3 s)"
+          },
+          {
+            "t": 62.7,
+            "de": "EVA",
+            "a": "ENG",
+            "motivo": "Interceptor asignado desde lanzador 1 (TTI 24.4 s)"
+          },
+          {
+            "t": 73.34,
+            "de": "ENG",
+            "a": "NEU",
+            "motivo": "Neutralizada por interceptor 3 (d = 14.3 m)"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "tipo": "rasante",
+        "estadoFinal": "NEU",
+        "clasif": "letal",
+        "enganches": 1,
+        "impactoLetal": false,
+        "historial": [
+          {
+            "t": 11.02,
+            "de": "ESP",
+            "a": "ND",
+            "motivo": "Lanzamiento (rasante) a 32.5 km"
+          },
+          {
+            "t": 24.24,
+            "de": "ND",
+            "a": "RAS",
+            "motivo": "Primera detección: se abre track"
+          },
+          {
+            "t": 26.24,
+            "de": "RAS",
+            "a": "EVA",
+            "motivo": "Evaluada letal (TTI 127.9 s)"
+          },
+          {
+            "t": 121.3,
+            "de": "EVA",
+            "a": "ENG",
+            "motivo": "Interceptor asignado desde lanzador 1 (TTI 32.9 s)"
+          },
+          {
+            "t": 131.78,
+            "de": "ENG",
+            "a": "NEU",
+            "motivo": "Neutralizada por interceptor 4 (d = 6.5 m)"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "tipo": "balistica",
+        "estadoFinal": "NEU",
+        "clasif": "letal",
+        "enganches": 1,
+        "impactoLetal": false,
+        "historial": [
+          {
+            "t": 14.02,
+            "de": "ESP",
+            "a": "ND",
+            "motivo": "Lanzamiento (balística) a 16.2 km"
+          },
+          {
+            "t": 14.28,
+            "de": "ND",
+            "a": "RAS",
+            "motivo": "Primera detección: se abre track"
+          },
+          {
+            "t": 16.28,
+            "de": "RAS",
+            "a": "EVA",
+            "motivo": "Evaluada inocua (TTI 62.9 s)"
+          },
+          {
+            "t": 49.4,
+            "de": "EVA",
+            "a": "ENG",
+            "motivo": "Interceptor asignado desde lanzador 2 (TTI 27.7 s)"
+          },
+          {
+            "t": 59.88,
+            "de": "ENG",
+            "a": "NEU",
+            "motivo": "Neutralizada por interceptor 2 (d = 18.5 m)"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "tipo": "rasante",
+        "estadoFinal": "NEU",
+        "clasif": "letal",
+        "enganches": 1,
+        "impactoLetal": false,
+        "historial": [
+          {
+            "t": 17.02,
+            "de": "ESP",
+            "a": "ND",
+            "motivo": "Lanzamiento (rasante) a 36.6 km"
+          },
+          {
+            "t": 48.18,
+            "de": "ND",
+            "a": "RAS",
+            "motivo": "Primera detección: se abre track"
+          },
+          {
+            "t": 50.18,
+            "de": "RAS",
+            "a": "EVA",
+            "motivo": "Evaluada inocua (TTI 127.2 s)"
+          },
+          {
+            "t": 144.7,
+            "de": "EVA",
+            "a": "ENG",
+            "motivo": "Interceptor asignado desde lanzador 1 (TTI 32.7 s)"
+          },
+          {
+            "t": 155.18,
+            "de": "ENG",
+            "a": "NEU",
+            "motivo": "Neutralizada por interceptor 5 (d = 8.7 m)"
+          }
+        ]
+      }
+    ]
+  },
+  "10": {
+    "eventos": [
+      {
+        "t": 5.02,
+        "texto": "Amenaza 1: En espera → No detectada [LANZAMIENTO]. Lanzamiento (balística) a 18.8 km"
+      },
+      {
+        "t": 5.24,
+        "texto": "Amenaza 1: No detectada → Rastreada [DETECCION_INICIAL]. Primera detección: se abre track"
+      },
+      {
+        "t": 7.24,
+        "texto": "Amenaza 1: Rastreada → Evaluada [CONFIRMACION_TRACK]. Evaluada inocua (TTI 68.3 s)"
+      },
+      {
+        "t": 8.02,
+        "texto": "Amenaza 2: En espera → No detectada [LANZAMIENTO]. Lanzamiento (balística) a 25.0 km"
+      },
+      {
+        "t": 8.18,
+        "texto": "Amenaza 2: No detectada → Rastreada [DETECCION_INICIAL]. Primera detección: se abre track"
+      },
+      {
+        "t": 10.18,
+        "texto": "Amenaza 2: Rastreada → Evaluada [CONFIRMACION_TRACK]. Evaluada inocua (TTI 80.3 s)"
+      },
+      {
+        "t": 11.02,
+        "texto": "Amenaza 3: En espera → No detectada [LANZAMIENTO]. Lanzamiento (balística) a 16.2 km"
+      },
+      {
+        "t": 11.28,
+        "texto": "Amenaza 3: No detectada → Rastreada [DETECCION_INICIAL]. Primera detección: se abre track"
+      },
+      {
+        "t": 13.28,
+        "texto": "Amenaza 3: Rastreada → Evaluada [CONFIRMACION_TRACK]. Evaluada inocua (TTI 62.9 s)"
+      },
+      {
+        "t": 14.02,
+        "texto": "Amenaza 4: En espera → No detectada [LANZAMIENTO]. Lanzamiento (rasante) a 32.5 km"
+      },
+      {
+        "t": 17.02,
+        "texto": "Amenaza 5: En espera → No detectada [LANZAMIENTO]. Lanzamiento (balística) a 22.4 km"
+      },
+      {
+        "t": 17.22,
+        "texto": "Amenaza 5: No detectada → Rastreada [DETECCION_INICIAL]. Primera detección: se abre track"
+      },
+      {
+        "t": 19.22,
+        "texto": "Amenaza 5: Rastreada → Evaluada [CONFIRMACION_TRACK]. Evaluada inocua (TTI 75.5 s)"
+      },
+      {
+        "t": 20.02,
+        "texto": "Amenaza 6: En espera → No detectada [LANZAMIENTO]. Lanzamiento (balística) a 28.6 km"
+      },
+      {
+        "t": 20.32,
+        "texto": "Amenaza 6: No detectada → Rastreada [DETECCION_INICIAL]. Primera detección: se abre track"
+      },
+      {
+        "t": 22.32,
+        "texto": "Amenaza 6: Rastreada → Evaluada [CONFIRMACION_TRACK]. Evaluada inocua (TTI 87.2 s)"
+      },
+      {
+        "t": 23.02,
+        "texto": "Amenaza 7: En espera → No detectada [LANZAMIENTO]. Lanzamiento (rasante) a 36.6 km"
+      },
+      {
+        "t": 25.24,
+        "texto": "Amenaza 4: No detectada → Rastreada [DETECCION_INICIAL]. Primera detección: se abre track"
+      },
+      {
+        "t": 26.02,
+        "texto": "Amenaza 8: En espera → No detectada [LANZAMIENTO]. Lanzamiento (balística) a 19.8 km"
+      },
+      {
+        "t": 26.26,
+        "texto": "Amenaza 8: No detectada → Rastreada [DETECCION_INICIAL]. Primera detección: se abre track"
+      },
+      {
+        "t": 27.24,
+        "texto": "Amenaza 4: Rastreada → Evaluada [CONFIRMACION_TRACK]. Evaluada letal (TTI 129.9 s)"
+      },
+      {
+        "t": 28.26,
+        "texto": "Amenaza 8: Rastreada → Evaluada [CONFIRMACION_TRACK]. Evaluada inocua (TTI 70.6 s)"
+      },
+      {
+        "t": 29.02,
+        "texto": "Amenaza 9: En espera → No detectada [LANZAMIENTO]. Lanzamiento (balística) a 26.0 km"
+      },
+      {
+        "t": 29.2,
+        "texto": "Amenaza 9: No detectada → Rastreada [DETECCION_INICIAL]. Primera detección: se abre track"
+      },
+      {
+        "t": 31.2,
+        "texto": "Amenaza 9: Rastreada → Evaluada [CONFIRMACION_TRACK]. Evaluada inocua (TTI 82.2 s)"
+      },
+      {
+        "t": 32.02,
+        "texto": "Amenaza 10: En espera → No detectada [LANZAMIENTO]. Lanzamiento (rasante) a 30.8 km"
+      },
+      {
+        "t": 32.24,
+        "texto": "Amenaza 1 reclasificada: inocua → letal"
+      },
+      {
+        "t": 36.28,
+        "texto": "Amenaza 3 reclasificada: inocua → letal"
+      },
+      {
+        "t": 36.28,
+        "texto": "Amenaza 10: No detectada → Rastreada [DETECCION_INICIAL]. Primera detección: se abre track"
+      },
+      {
+        "t": 38.28,
+        "texto": "Amenaza 10: Rastreada → Evaluada [CONFIRMACION_TRACK]. Evaluada letal (TTI 130.2 s)"
+      },
+      {
+        "t": 41.18,
+        "texto": "Amenaza 2 reclasificada: inocua → letal"
+      },
+      {
+        "t": 46.4,
+        "texto": "Amenaza 3: Evaluada → Enganchada [ASIGNACION_INTERCEPTOR]. Interceptor asignado desde lanzador 1 (TTI 27.7 s)"
+      },
+      {
+        "t": 46.9,
+        "texto": "Amenaza 1: Evaluada → Enganchada [ASIGNACION_INTERCEPTOR]. Interceptor asignado desde lanzador 2 (TTI 26.2 s)"
+      },
+      {
+        "t": 48.4,
+        "texto": "Interceptor 1 lanzado contra amenaza 3"
+      },
+      {
+        "t": 48.9,
+        "texto": "Interceptor 2 lanzado contra amenaza 1"
+      },
+      {
+        "t": 54.18,
+        "texto": "Amenaza 7: No detectada → Rastreada [DETECCION_INICIAL]. Primera detección: se abre track"
+      },
+      {
+        "t": 54.26,
+        "texto": "Amenaza 8 reclasificada: inocua → letal"
+      },
+      {
+        "t": 56.18,
+        "texto": "Amenaza 7: Rastreada → Evaluada [CONFIRMACION_TRACK]. Evaluada inocua (TTI 127.2 s)"
+      },
+      {
+        "t": 56.32,
+        "texto": "Amenaza 6 reclasificada: inocua → letal"
+      },
+      {
+        "t": 56.88,
+        "texto": "Amenaza 3: Enganchada → Neutralizada [INTERCEPCION_EXITOSA]. Neutralizada por interceptor 1 (d = 18.5 m)"
+      },
+      {
+        "t": 57.36,
+        "texto": "Amenaza 1: Enganchada → Neutralizada [INTERCEPCION_EXITOSA]. Neutralizada por interceptor 2 (d = 14.0 m)"
+      },
+      {
+        "t": 62.2,
+        "texto": "Amenaza 9 reclasificada: inocua → letal"
+      },
+      {
+        "t": 62.7,
+        "texto": "Amenaza 2: Evaluada → Enganchada [ASIGNACION_INTERCEPTOR]. Interceptor asignado desde lanzador 1 (TTI 24.4 s)"
+      },
+      {
+        "t": 64.7,
+        "texto": "Interceptor 3 lanzado contra amenaza 2"
+      },
+      {
+        "t": 70.4,
+        "texto": "Amenaza 8: Evaluada → Enganchada [ASIGNACION_INTERCEPTOR]. Interceptor asignado desde lanzador 1 (TTI 25.8 s)"
+      },
+      {
+        "t": 72.42,
+        "texto": "Interceptor 4 lanzado contra amenaza 8"
+      },
+      {
+        "t": 73.34,
+        "texto": "Amenaza 2: Enganchada → Neutralizada [INTERCEPCION_EXITOSA]. Neutralizada por interceptor 3 (d = 14.3 m)"
+      },
+      {
+        "t": 80.9,
+        "texto": "Amenaza 8: Enganchada → Neutralizada [INTERCEPCION_EXITOSA]. Neutralizada por interceptor 4 (d = 14.1 m)"
+      },
+      {
+        "t": 81.18,
+        "texto": "Amenaza 7 reclasificada: inocua → letal"
+      },
+      {
+        "t": 82.5,
+        "texto": "Amenaza 6: Evaluada → Enganchada [ASIGNACION_INTERCEPTOR]. Interceptor asignado desde lanzador 1 (TTI 23.1 s)"
+      },
+      {
+        "t": 84.52,
+        "texto": "Interceptor 5 lanzado contra amenaza 6"
+      },
+      {
+        "t": 85.7,
+        "texto": "Amenaza 9: Evaluada → Enganchada [ASIGNACION_INTERCEPTOR]. Interceptor asignado desde lanzador 2 (TTI 24.3 s)"
+      },
+      {
+        "t": 87.72,
+        "texto": "Interceptor 6 lanzado contra amenaza 9"
+      },
+      {
+        "t": 91.96,
+        "texto": "Amenaza 5: Evaluada → Impacto [IMPACTO]. Impacto inocuo en el mar a 746 m"
+      },
+      {
+        "t": 92.98,
+        "texto": "Amenaza 6: Enganchada → Neutralizada [INTERCEPCION_EXITOSA]. Neutralizada por interceptor 5 (d = 17.2 m)"
+      },
+      {
+        "t": 96.4,
+        "texto": "Amenaza 9: Enganchada → Neutralizada [INTERCEPCION_EXITOSA]. Neutralizada por interceptor 6 (d = 1.8 m)"
+      },
+      {
+        "t": 124.3,
+        "texto": "Amenaza 4: Evaluada → Enganchada [ASIGNACION_INTERCEPTOR]. Interceptor asignado desde lanzador 1 (TTI 32.9 s)"
+      },
+      {
+        "t": 126.32,
+        "texto": "Interceptor 7 lanzado contra amenaza 4"
+      },
+      {
+        "t": 134.78,
+        "texto": "Amenaza 4: Enganchada → Neutralizada [INTERCEPCION_EXITOSA]. Neutralizada por interceptor 7 (d = 6.5 m)"
+      },
+      {
+        "t": 135.3,
+        "texto": "Amenaza 10: Evaluada → Enganchada [ASIGNACION_INTERCEPTOR]. Interceptor asignado desde lanzador 1 (TTI 33.2 s)"
+      },
+      {
+        "t": 137.3,
+        "texto": "Interceptor 8 lanzado contra amenaza 10"
+      },
+      {
+        "t": 145.8,
+        "texto": "Amenaza 10: Enganchada → Neutralizada [INTERCEPCION_EXITOSA]. Neutralizada por interceptor 8 (d = 7.6 m)"
+      },
+      {
+        "t": 150.7,
+        "texto": "Amenaza 7: Evaluada → Enganchada [ASIGNACION_INTERCEPTOR]. Interceptor asignado desde lanzador 1 (TTI 32.7 s)"
+      },
+      {
+        "t": 152.7,
+        "texto": "Interceptor 9 lanzado contra amenaza 7"
+      },
+      {
+        "t": 161.18,
+        "texto": "Amenaza 7: Enganchada → Neutralizada [INTERCEPCION_EXITOSA]. Neutralizada por interceptor 9 (d = 8.7 m)"
+      },
+      {
+        "t": 161.18,
+        "texto": "Fin: el buque SOBREVIVE"
+      }
+    ],
+    "amenazas": [
+      {
+        "id": 1,
+        "tipo": "balistica",
+        "estadoFinal": "NEU",
+        "clasif": "letal",
+        "enganches": 1,
+        "impactoLetal": false,
+        "historial": [
+          {
+            "t": 5.02,
+            "de": "ESP",
+            "a": "ND",
+            "motivo": "Lanzamiento (balística) a 18.8 km"
+          },
+          {
+            "t": 5.24,
+            "de": "ND",
+            "a": "RAS",
+            "motivo": "Primera detección: se abre track"
+          },
+          {
+            "t": 7.24,
+            "de": "RAS",
+            "a": "EVA",
+            "motivo": "Evaluada inocua (TTI 68.3 s)"
+          },
+          {
+            "t": 46.9,
+            "de": "EVA",
+            "a": "ENG",
+            "motivo": "Interceptor asignado desde lanzador 2 (TTI 26.2 s)"
+          },
+          {
+            "t": 57.36,
+            "de": "ENG",
+            "a": "NEU",
+            "motivo": "Neutralizada por interceptor 2 (d = 14.0 m)"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "tipo": "balistica",
+        "estadoFinal": "NEU",
+        "clasif": "letal",
+        "enganches": 1,
+        "impactoLetal": false,
+        "historial": [
+          {
+            "t": 8.02,
+            "de": "ESP",
+            "a": "ND",
+            "motivo": "Lanzamiento (balística) a 25.0 km"
+          },
+          {
+            "t": 8.18,
+            "de": "ND",
+            "a": "RAS",
+            "motivo": "Primera detección: se abre track"
+          },
+          {
+            "t": 10.18,
+            "de": "RAS",
+            "a": "EVA",
+            "motivo": "Evaluada inocua (TTI 80.3 s)"
+          },
+          {
+            "t": 62.7,
+            "de": "EVA",
+            "a": "ENG",
+            "motivo": "Interceptor asignado desde lanzador 1 (TTI 24.4 s)"
+          },
+          {
+            "t": 73.34,
+            "de": "ENG",
+            "a": "NEU",
+            "motivo": "Neutralizada por interceptor 3 (d = 14.3 m)"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "tipo": "balistica",
+        "estadoFinal": "NEU",
+        "clasif": "letal",
+        "enganches": 1,
+        "impactoLetal": false,
+        "historial": [
+          {
+            "t": 11.02,
+            "de": "ESP",
+            "a": "ND",
+            "motivo": "Lanzamiento (balística) a 16.2 km"
+          },
+          {
+            "t": 11.28,
+            "de": "ND",
+            "a": "RAS",
+            "motivo": "Primera detección: se abre track"
+          },
+          {
+            "t": 13.28,
+            "de": "RAS",
+            "a": "EVA",
+            "motivo": "Evaluada inocua (TTI 62.9 s)"
+          },
+          {
+            "t": 46.4,
+            "de": "EVA",
+            "a": "ENG",
+            "motivo": "Interceptor asignado desde lanzador 1 (TTI 27.7 s)"
+          },
+          {
+            "t": 56.88,
+            "de": "ENG",
+            "a": "NEU",
+            "motivo": "Neutralizada por interceptor 1 (d = 18.5 m)"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "tipo": "rasante",
+        "estadoFinal": "NEU",
+        "clasif": "letal",
+        "enganches": 1,
+        "impactoLetal": false,
+        "historial": [
+          {
+            "t": 14.02,
+            "de": "ESP",
+            "a": "ND",
+            "motivo": "Lanzamiento (rasante) a 32.5 km"
+          },
+          {
+            "t": 25.24,
+            "de": "ND",
+            "a": "RAS",
+            "motivo": "Primera detección: se abre track"
+          },
+          {
+            "t": 27.24,
+            "de": "RAS",
+            "a": "EVA",
+            "motivo": "Evaluada letal (TTI 129.9 s)"
+          },
+          {
+            "t": 124.3,
+            "de": "EVA",
+            "a": "ENG",
+            "motivo": "Interceptor asignado desde lanzador 1 (TTI 32.9 s)"
+          },
+          {
+            "t": 134.78,
+            "de": "ENG",
+            "a": "NEU",
+            "motivo": "Neutralizada por interceptor 7 (d = 6.5 m)"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "tipo": "balistica",
+        "estadoFinal": "IMP",
+        "clasif": "inocua",
+        "enganches": 0,
+        "impactoLetal": false,
+        "historial": [
+          {
+            "t": 17.02,
+            "de": "ESP",
+            "a": "ND",
+            "motivo": "Lanzamiento (balística) a 22.4 km"
+          },
+          {
+            "t": 17.22,
+            "de": "ND",
+            "a": "RAS",
+            "motivo": "Primera detección: se abre track"
+          },
+          {
+            "t": 19.22,
+            "de": "RAS",
+            "a": "EVA",
+            "motivo": "Evaluada inocua (TTI 75.5 s)"
+          },
+          {
+            "t": 91.96,
+            "de": "EVA",
+            "a": "IMP",
+            "motivo": "Impacto inocuo en el mar a 746 m"
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "tipo": "balistica",
+        "estadoFinal": "NEU",
+        "clasif": "letal",
+        "enganches": 1,
+        "impactoLetal": false,
+        "historial": [
+          {
+            "t": 20.02,
+            "de": "ESP",
+            "a": "ND",
+            "motivo": "Lanzamiento (balística) a 28.6 km"
+          },
+          {
+            "t": 20.32,
+            "de": "ND",
+            "a": "RAS",
+            "motivo": "Primera detección: se abre track"
+          },
+          {
+            "t": 22.32,
+            "de": "RAS",
+            "a": "EVA",
+            "motivo": "Evaluada inocua (TTI 87.2 s)"
+          },
+          {
+            "t": 82.5,
+            "de": "EVA",
+            "a": "ENG",
+            "motivo": "Interceptor asignado desde lanzador 1 (TTI 23.1 s)"
+          },
+          {
+            "t": 92.98,
+            "de": "ENG",
+            "a": "NEU",
+            "motivo": "Neutralizada por interceptor 5 (d = 17.2 m)"
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "tipo": "rasante",
+        "estadoFinal": "NEU",
+        "clasif": "letal",
+        "enganches": 1,
+        "impactoLetal": false,
+        "historial": [
+          {
+            "t": 23.02,
+            "de": "ESP",
+            "a": "ND",
+            "motivo": "Lanzamiento (rasante) a 36.6 km"
+          },
+          {
+            "t": 54.18,
+            "de": "ND",
+            "a": "RAS",
+            "motivo": "Primera detección: se abre track"
+          },
+          {
+            "t": 56.18,
+            "de": "RAS",
+            "a": "EVA",
+            "motivo": "Evaluada inocua (TTI 127.2 s)"
+          },
+          {
+            "t": 150.7,
+            "de": "EVA",
+            "a": "ENG",
+            "motivo": "Interceptor asignado desde lanzador 1 (TTI 32.7 s)"
+          },
+          {
+            "t": 161.18,
+            "de": "ENG",
+            "a": "NEU",
+            "motivo": "Neutralizada por interceptor 9 (d = 8.7 m)"
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "tipo": "balistica",
+        "estadoFinal": "NEU",
+        "clasif": "letal",
+        "enganches": 1,
+        "impactoLetal": false,
+        "historial": [
+          {
+            "t": 26.02,
+            "de": "ESP",
+            "a": "ND",
+            "motivo": "Lanzamiento (balística) a 19.8 km"
+          },
+          {
+            "t": 26.26,
+            "de": "ND",
+            "a": "RAS",
+            "motivo": "Primera detección: se abre track"
+          },
+          {
+            "t": 28.26,
+            "de": "RAS",
+            "a": "EVA",
+            "motivo": "Evaluada inocua (TTI 70.6 s)"
+          },
+          {
+            "t": 70.4,
+            "de": "EVA",
+            "a": "ENG",
+            "motivo": "Interceptor asignado desde lanzador 1 (TTI 25.8 s)"
+          },
+          {
+            "t": 80.9,
+            "de": "ENG",
+            "a": "NEU",
+            "motivo": "Neutralizada por interceptor 4 (d = 14.1 m)"
+          }
+        ]
+      },
+      {
+        "id": 9,
+        "tipo": "balistica",
+        "estadoFinal": "NEU",
+        "clasif": "letal",
+        "enganches": 1,
+        "impactoLetal": false,
+        "historial": [
+          {
+            "t": 29.02,
+            "de": "ESP",
+            "a": "ND",
+            "motivo": "Lanzamiento (balística) a 26.0 km"
+          },
+          {
+            "t": 29.2,
+            "de": "ND",
+            "a": "RAS",
+            "motivo": "Primera detección: se abre track"
+          },
+          {
+            "t": 31.2,
+            "de": "RAS",
+            "a": "EVA",
+            "motivo": "Evaluada inocua (TTI 82.2 s)"
+          },
+          {
+            "t": 85.7,
+            "de": "EVA",
+            "a": "ENG",
+            "motivo": "Interceptor asignado desde lanzador 2 (TTI 24.3 s)"
+          },
+          {
+            "t": 96.4,
+            "de": "ENG",
+            "a": "NEU",
+            "motivo": "Neutralizada por interceptor 6 (d = 1.8 m)"
+          }
+        ]
+      },
+      {
+        "id": 10,
+        "tipo": "rasante",
+        "estadoFinal": "NEU",
+        "clasif": "letal",
+        "enganches": 1,
+        "impactoLetal": false,
+        "historial": [
+          {
+            "t": 32.02,
+            "de": "ESP",
+            "a": "ND",
+            "motivo": "Lanzamiento (rasante) a 30.8 km"
+          },
+          {
+            "t": 36.28,
+            "de": "ND",
+            "a": "RAS",
+            "motivo": "Primera detección: se abre track"
+          },
+          {
+            "t": 38.28,
+            "de": "RAS",
+            "a": "EVA",
+            "motivo": "Evaluada letal (TTI 130.2 s)"
+          },
+          {
+            "t": 135.3,
+            "de": "EVA",
+            "a": "ENG",
+            "motivo": "Interceptor asignado desde lanzador 1 (TTI 33.2 s)"
+          },
+          {
+            "t": 145.8,
+            "de": "ENG",
+            "a": "NEU",
+            "motivo": "Neutralizada por interceptor 8 (d = 7.6 m)"
+          }
+        ]
+      }
+    ]
+  },
+  "20": {
+    "eventos": [
+      {
+        "t": 5.02,
+        "texto": "Amenaza 1: En espera → No detectada [LANZAMIENTO]. Lanzamiento (balística) a 18.8 km"
+      },
+      {
+        "t": 5.24,
+        "texto": "Amenaza 1: No detectada → Rastreada [DETECCION_INICIAL]. Primera detección: se abre track"
+      },
+      {
+        "t": 7.24,
+        "texto": "Amenaza 1: Rastreada → Evaluada [CONFIRMACION_TRACK]. Evaluada inocua (TTI 68.3 s)"
+      },
+      {
+        "t": 8.02,
+        "texto": "Amenaza 2: En espera → No detectada [LANZAMIENTO]. Lanzamiento (balística) a 25.0 km"
+      },
+      {
+        "t": 8.18,
+        "texto": "Amenaza 2: No detectada → Rastreada [DETECCION_INICIAL]. Primera detección: se abre track"
+      },
+      {
+        "t": 10.18,
+        "texto": "Amenaza 2: Rastreada → Evaluada [CONFIRMACION_TRACK]. Evaluada inocua (TTI 80.3 s)"
+      },
+      {
+        "t": 11.02,
+        "texto": "Amenaza 3: En espera → No detectada [LANZAMIENTO]. Lanzamiento (balística) a 16.2 km"
+      },
+      {
+        "t": 11.28,
+        "texto": "Amenaza 3: No detectada → Rastreada [DETECCION_INICIAL]. Primera detección: se abre track"
+      },
+      {
+        "t": 13.28,
+        "texto": "Amenaza 3: Rastreada → Evaluada [CONFIRMACION_TRACK]. Evaluada inocua (TTI 62.9 s)"
+      },
+      {
+        "t": 14.02,
+        "texto": "Amenaza 4: En espera → No detectada [LANZAMIENTO]. Lanzamiento (rasante) a 32.5 km"
+      },
+      {
+        "t": 17.02,
+        "texto": "Amenaza 5: En espera → No detectada [LANZAMIENTO]. Lanzamiento (balística) a 22.4 km"
+      },
+      {
+        "t": 17.22,
+        "texto": "Amenaza 5: No detectada → Rastreada [DETECCION_INICIAL]. Primera detección: se abre track"
+      },
+      {
+        "t": 19.22,
+        "texto": "Amenaza 5: Rastreada → Evaluada [CONFIRMACION_TRACK]. Evaluada inocua (TTI 75.5 s)"
+      },
+      {
+        "t": 20.02,
+        "texto": "Amenaza 6: En espera → No detectada [LANZAMIENTO]. Lanzamiento (balística) a 28.6 km"
+      },
+      {
+        "t": 20.32,
+        "texto": "Amenaza 6: No detectada → Rastreada [DETECCION_INICIAL]. Primera detección: se abre track"
+      },
+      {
+        "t": 22.32,
+        "texto": "Amenaza 6: Rastreada → Evaluada [CONFIRMACION_TRACK]. Evaluada inocua (TTI 87.2 s)"
+      },
+      {
+        "t": 23.02,
+        "texto": "Amenaza 7: En espera → No detectada [LANZAMIENTO]. Lanzamiento (rasante) a 36.6 km"
+      },
+      {
+        "t": 25.24,
+        "texto": "Amenaza 4: No detectada → Rastreada [DETECCION_INICIAL]. Primera detección: se abre track"
+      },
+      {
+        "t": 26.02,
+        "texto": "Amenaza 8: En espera → No detectada [LANZAMIENTO]. Lanzamiento (balística) a 19.8 km"
+      },
+      {
+        "t": 26.26,
+        "texto": "Amenaza 8: No detectada → Rastreada [DETECCION_INICIAL]. Primera detección: se abre track"
+      },
+      {
+        "t": 27.24,
+        "texto": "Amenaza 4: Rastreada → Evaluada [CONFIRMACION_TRACK]. Evaluada letal (TTI 129.9 s)"
+      },
+      {
+        "t": 28.26,
+        "texto": "Amenaza 8: Rastreada → Evaluada [CONFIRMACION_TRACK]. Evaluada inocua (TTI 70.6 s)"
+      },
+      {
+        "t": 29.02,
+        "texto": "Amenaza 9: En espera → No detectada [LANZAMIENTO]. Lanzamiento (balística) a 26.0 km"
+      },
+      {
+        "t": 29.2,
+        "texto": "Amenaza 9: No detectada → Rastreada [DETECCION_INICIAL]. Primera detección: se abre track"
+      },
+      {
+        "t": 31.2,
+        "texto": "Amenaza 9: Rastreada → Evaluada [CONFIRMACION_TRACK]. Evaluada inocua (TTI 82.2 s)"
+      },
+      {
+        "t": 32.02,
+        "texto": "Amenaza 10: En espera → No detectada [LANZAMIENTO]. Lanzamiento (rasante) a 30.8 km"
+      },
+      {
+        "t": 32.24,
+        "texto": "Amenaza 1 reclasificada: inocua → letal"
+      },
+      {
+        "t": 35.02,
+        "texto": "Amenaza 11: En espera → No detectada [LANZAMIENTO]. Lanzamiento (balística) a 17.2 km"
+      },
+      {
+        "t": 35.3,
+        "texto": "Amenaza 11: No detectada → Rastreada [DETECCION_INICIAL]. Primera detección: se abre track"
+      },
+      {
+        "t": 36.28,
+        "texto": "Amenaza 3 reclasificada: inocua → letal"
+      },
+      {
+        "t": 36.28,
+        "texto": "Amenaza 10: No detectada → Rastreada [DETECCION_INICIAL]. Primera detección: se abre track"
+      },
+      {
+        "t": 37.3,
+        "texto": "Amenaza 11: Rastreada → Evaluada [CONFIRMACION_TRACK]. Evaluada inocua (TTI 65.3 s)"
+      },
+      {
+        "t": 38,
+        "texto": "Amenaza 12: En espera → No detectada [LANZAMIENTO]. Lanzamiento (balística) a 23.5 km"
+      },
+      {
+        "t": 38.24,
+        "texto": "Amenaza 12: No detectada → Rastreada [DETECCION_INICIAL]. Primera detección: se abre track"
+      },
+      {
+        "t": 38.28,
+        "texto": "Amenaza 10: Rastreada → Evaluada [CONFIRMACION_TRACK]. Evaluada letal (TTI 130.2 s)"
+      },
+      {
+        "t": 40.24,
+        "texto": "Amenaza 12: Rastreada → Evaluada [CONFIRMACION_TRACK]. Evaluada inocua (TTI 77.5 s)"
+      },
+      {
+        "t": 41,
+        "texto": "Amenaza 13: En espera → No detectada [LANZAMIENTO]. Lanzamiento (balística) a 29.7 km"
+      },
+      {
+        "t": 41.16,
+        "texto": "Amenaza 13: No detectada → Rastreada [DETECCION_INICIAL]. Primera detección: se abre track"
+      },
+      {
+        "t": 41.18,
+        "texto": "Amenaza 2 reclasificada: inocua → letal"
+      },
+      {
+        "t": 43.16,
+        "texto": "Amenaza 13: Rastreada → Evaluada [CONFIRMACION_TRACK]. Evaluada inocua (TTI 88.4 s)"
+      },
+      {
+        "t": 44,
+        "texto": "Amenaza 14: En espera → No detectada [LANZAMIENTO]. Lanzamiento (rasante) a 34.9 km"
+      },
+      {
+        "t": 46.4,
+        "texto": "Amenaza 3: Evaluada → Enganchada [ASIGNACION_INTERCEPTOR]. Interceptor asignado desde lanzador 1 (TTI 27.7 s)"
+      },
+      {
+        "t": 46.9,
+        "texto": "Amenaza 1: Evaluada → Enganchada [ASIGNACION_INTERCEPTOR]. Interceptor asignado desde lanzador 2 (TTI 26.2 s)"
+      },
+      {
+        "t": 47,
+        "texto": "Amenaza 15: En espera → No detectada [LANZAMIENTO]. Lanzamiento (balística) a 20.9 km"
+      },
+      {
+        "t": 47.28,
+        "texto": "Amenaza 15: No detectada → Rastreada [DETECCION_INICIAL]. Primera detección: se abre track"
+      },
+      {
+        "t": 48.4,
+        "texto": "Interceptor 1 lanzado contra amenaza 3"
+      },
+      {
+        "t": 48.9,
+        "texto": "Interceptor 2 lanzado contra amenaza 1"
+      },
+      {
+        "t": 49.26,
+        "texto": "Amenaza 15: Rastreada → Evaluada [CONFIRMACION_TRACK]. Evaluada inocua (TTI 72.7 s)"
+      },
+      {
+        "t": 50,
+        "texto": "Amenaza 16: En espera → No detectada [LANZAMIENTO]. Lanzamiento (balística) a 27.1 km"
+      },
+      {
+        "t": 50.2,
+        "texto": "Amenaza 16: No detectada → Rastreada [DETECCION_INICIAL]. Primera detección: se abre track"
+      },
+      {
+        "t": 52.2,
+        "texto": "Amenaza 16: Rastreada → Evaluada [CONFIRMACION_TRACK]. Evaluada inocua (TTI 84.1 s)"
+      },
+      {
+        "t": 53,
+        "texto": "Amenaza 17: En espera → No detectada [LANZAMIENTO]. Lanzamiento (rasante) a 39.1 km"
+      },
+      {
+        "t": 54.18,
+        "texto": "Amenaza 7: No detectada → Rastreada [DETECCION_INICIAL]. Primera detección: se abre track"
+      },
+      {
+        "t": 54.26,
+        "texto": "Amenaza 8 reclasificada: inocua → letal"
+      },
+      {
+        "t": 56,
+        "texto": "Amenaza 18: En espera → No detectada [LANZAMIENTO]. Lanzamiento (balística) a 18.3 km"
+      },
+      {
+        "t": 56.18,
+        "texto": "Amenaza 7: Rastreada → Evaluada [CONFIRMACION_TRACK]. Evaluada inocua (TTI 127.2 s)"
+      },
+      {
+        "t": 56.3,
+        "texto": "Amenaza 18: No detectada → Rastreada [DETECCION_INICIAL]. Primera detección: se abre track"
+      },
+      {
+        "t": 56.32,
+        "texto": "Amenaza 6 reclasificada: inocua → letal"
+      },
+      {
+        "t": 56.88,
+        "texto": "Amenaza 3: Enganchada → Neutralizada [INTERCEPCION_EXITOSA]. Neutralizada por interceptor 1 (d = 18.5 m)"
+      },
+      {
+        "t": 57.36,
+        "texto": "Amenaza 1: Enganchada → Neutralizada [INTERCEPCION_EXITOSA]. Neutralizada por interceptor 2 (d = 14.0 m)"
+      },
+      {
+        "t": 58.3,
+        "texto": "Amenaza 18: Rastreada → Evaluada [CONFIRMACION_TRACK]. Evaluada inocua (TTI 67.7 s)"
+      },
+      {
+        "t": 59,
+        "texto": "Amenaza 19: En espera → No detectada [LANZAMIENTO]. Lanzamiento (balística) a 24.5 km"
+      },
+      {
+        "t": 59.24,
+        "texto": "Amenaza 19: No detectada → Rastreada [DETECCION_INICIAL]. Primera detección: se abre track"
+      },
+      {
+        "t": 61.24,
+        "texto": "Amenaza 19: Rastreada → Evaluada [CONFIRMACION_TRACK]. Evaluada inocua (TTI 79.6 s)"
+      },
+      {
+        "t": 62,
+        "texto": "Amenaza 20: En espera → No detectada [LANZAMIENTO]. Lanzamiento (rasante) a 33.2 km"
+      },
+      {
+        "t": 62.2,
+        "texto": "Amenaza 9 reclasificada: inocua → letal"
+      },
+      {
+        "t": 62.7,
+        "texto": "Amenaza 2: Evaluada → Enganchada [ASIGNACION_INTERCEPTOR]. Interceptor asignado desde lanzador 1 (TTI 24.4 s)"
+      },
+      {
+        "t": 64.7,
+        "texto": "Interceptor 3 lanzado contra amenaza 2"
+      },
+      {
+        "t": 66.22,
+        "texto": "Amenaza 14: No detectada → Rastreada [DETECCION_INICIAL]. Primera detección: se abre track"
+      },
+      {
+        "t": 68.22,
+        "texto": "Amenaza 14: Rastreada → Evaluada [CONFIRMACION_TRACK]. Evaluada letal (TTI 129.1 s)"
+      },
+      {
+        "t": 69.24,
+        "texto": "Amenaza 12 reclasificada: inocua → letal"
+      },
+      {
+        "t": 70.4,
+        "texto": "Amenaza 8: Evaluada → Enganchada [ASIGNACION_INTERCEPTOR]. Interceptor asignado desde lanzador 1 (TTI 25.8 s)"
+      },
+      {
+        "t": 72.42,
+        "texto": "Interceptor 4 lanzado contra amenaza 8"
+      },
+      {
+        "t": 73.34,
+        "texto": "Amenaza 2: Enganchada → Neutralizada [INTERCEPCION_EXITOSA]. Neutralizada por interceptor 3 (d = 14.3 m)"
+      },
+      {
+        "t": 76.26,
+        "texto": "Amenaza 15 reclasificada: inocua → letal"
+      },
+      {
+        "t": 77.16,
+        "texto": "Amenaza 13 reclasificada: inocua → letal"
+      },
+      {
+        "t": 78.26,
+        "texto": "Amenaza 20: No detectada → Rastreada [DETECCION_INICIAL]. Primera detección: se abre track"
+      },
+      {
+        "t": 80.26,
+        "texto": "Amenaza 20: Rastreada → Evaluada [CONFIRMACION_TRACK]. Evaluada letal (TTI 128.3 s)"
+      },
+      {
+        "t": 80.9,
+        "texto": "Amenaza 8: Enganchada → Neutralizada [INTERCEPCION_EXITOSA]. Neutralizada por interceptor 4 (d = 14.1 m)"
+      },
+      {
+        "t": 81.18,
+        "texto": "Amenaza 7 reclasificada: inocua → letal"
+      },
+      {
+        "t": 82.5,
+        "texto": "Amenaza 6: Evaluada → Enganchada [ASIGNACION_INTERCEPTOR]. Interceptor asignado desde lanzador 1 (TTI 23.1 s)"
+      },
+      {
+        "t": 83.3,
+        "texto": "Amenaza 18 reclasificada: inocua → letal"
+      },
+      {
+        "t": 84.52,
+        "texto": "Interceptor 5 lanzado contra amenaza 6"
+      },
+      {
+        "t": 85.7,
+        "texto": "Amenaza 9: Evaluada → Enganchada [ASIGNACION_INTERCEPTOR]. Interceptor asignado desde lanzador 2 (TTI 24.3 s)"
+      },
+      {
+        "t": 87.72,
+        "texto": "Interceptor 6 lanzado contra amenaza 9"
+      },
+      {
+        "t": 89.7,
+        "texto": "Amenaza 12: Evaluada → Enganchada [ASIGNACION_INTERCEPTOR]. Interceptor asignado desde lanzador 1 (TTI 25.0 s)"
+      },
+      {
+        "t": 91.24,
+        "texto": "Amenaza 19 reclasificada: inocua → letal"
+      },
+      {
+        "t": 91.72,
+        "texto": "Interceptor 7 lanzado contra amenaza 12"
+      },
+      {
+        "t": 91.96,
+        "texto": "Amenaza 5: Evaluada → Impacto [IMPACTO]. Impacto inocuo en el mar a 746 m"
+      },
+      {
+        "t": 92.98,
+        "texto": "Amenaza 6: Enganchada → Neutralizada [INTERCEPCION_EXITOSA]. Neutralizada por interceptor 5 (d = 17.2 m)"
+      },
+      {
+        "t": 93.9,
+        "texto": "Amenaza 15: Evaluada → Enganchada [ASIGNACION_INTERCEPTOR]. Interceptor asignado desde lanzador 1 (TTI 25.4 s)"
+      },
+      {
+        "t": 95.32,
+        "texto": "Amenaza 17: No detectada → Rastreada [DETECCION_INICIAL]. Primera detección: se abre track"
+      },
+      {
+        "t": 95.92,
+        "texto": "Interceptor 8 lanzado contra amenaza 15"
+      },
+      {
+        "t": 96.4,
+        "texto": "Amenaza 9: Enganchada → Neutralizada [INTERCEPCION_EXITOSA]. Neutralizada por interceptor 6 (d = 1.8 m)"
+      },
+      {
+        "t": 96.9,
+        "texto": "Amenaza 18: Evaluada → Enganchada [ASIGNACION_INTERCEPTOR]. Interceptor asignado desde lanzador 2 (TTI 26.7 s)"
+      },
+      {
+        "t": 97.32,
+        "texto": "Amenaza 17: Rastreada → Evaluada [CONFIRMACION_TRACK]. Evaluada inocua (TTI 130.2 s)"
+      },
+      {
+        "t": 98.92,
+        "texto": "Interceptor 9 lanzado contra amenaza 18"
+      },
+      {
+        "t": 100.38,
+        "texto": "Amenaza 12: Enganchada → Neutralizada [INTERCEPCION_EXITOSA]. Neutralizada por interceptor 7 (d = 20.0 m)"
+      },
+      {
+        "t": 100.4,
+        "texto": "Amenaza 11: Evaluada → Impacto [IMPACTO]. Impacto inocuo en el mar a 747 m"
+      },
+      {
+        "t": 104.1,
+        "texto": "Amenaza 13: Evaluada → Enganchada [ASIGNACION_INTERCEPTOR]. Interceptor asignado desde lanzador 1 (TTI 23.5 s)"
+      },
+      {
+        "t": 104.4,
+        "texto": "Amenaza 15: Enganchada → Neutralizada [INTERCEPCION_EXITOSA]. Neutralizada por interceptor 8 (d = 4.4 m)"
+      },
+      {
+        "t": 106.12,
+        "texto": "Interceptor 10 lanzado contra amenaza 13"
+      },
+      {
+        "t": 107.44,
+        "texto": "Amenaza 18: Enganchada → Neutralizada [INTERCEPCION_EXITOSA]. Neutralizada por interceptor 9 (d = 13.3 m)"
+      },
+      {
+        "t": 113.4,
+        "texto": "Amenaza 19: Evaluada → Enganchada [ASIGNACION_INTERCEPTOR]. Interceptor asignado desde lanzador 1 (TTI 24.2 s)"
+      },
+      {
+        "t": 114.86,
+        "texto": "Amenaza 13: Enganchada → Neutralizada [INTERCEPCION_EXITOSA]. Neutralizada por interceptor 10 (d = 2.2 m)"
+      },
+      {
+        "t": 115.42,
+        "texto": "Interceptor 11 lanzado contra amenaza 19"
+      },
+      {
+        "t": 123.92,
+        "texto": "Amenaza 19: Enganchada → Neutralizada [INTERCEPCION_EXITOSA]. Neutralizada por interceptor 11 (d = 1.1 m)"
+      },
+      {
+        "t": 124.3,
+        "texto": "Amenaza 4: Evaluada → Enganchada [ASIGNACION_INTERCEPTOR]. Interceptor asignado desde lanzador 1 (TTI 32.9 s)"
+      },
+      {
+        "t": 126.32,
+        "texto": "Interceptor 12 lanzado contra amenaza 4"
+      },
+      {
+        "t": 132.96,
+        "texto": "Amenaza 16: Evaluada → Impacto [IMPACTO]. Impacto inocuo en el mar a 746 m"
+      },
+      {
+        "t": 134.78,
+        "texto": "Amenaza 4: Enganchada → Neutralizada [INTERCEPCION_EXITOSA]. Neutralizada por interceptor 12 (d = 6.5 m)"
+      },
+      {
+        "t": 135.3,
+        "texto": "Amenaza 10: Evaluada → Enganchada [ASIGNACION_INTERCEPTOR]. Interceptor asignado desde lanzador 1 (TTI 33.2 s)"
+      },
+      {
+        "t": 137.3,
+        "texto": "Interceptor 13 lanzado contra amenaza 10"
+      },
+      {
+        "t": 145.32,
+        "texto": "Amenaza 17 reclasificada: inocua → letal"
+      },
+      {
+        "t": 145.8,
+        "texto": "Amenaza 10: Enganchada → Neutralizada [INTERCEPCION_EXITOSA]. Neutralizada por interceptor 13 (d = 7.6 m)"
+      },
+      {
+        "t": 150.7,
+        "texto": "Amenaza 7: Evaluada → Enganchada [ASIGNACION_INTERCEPTOR]. Interceptor asignado desde lanzador 1 (TTI 32.7 s)"
+      },
+      {
+        "t": 152.7,
+        "texto": "Interceptor 14 lanzado contra amenaza 7"
+      },
+      {
+        "t": 161.18,
+        "texto": "Amenaza 7: Enganchada → Neutralizada [INTERCEPCION_EXITOSA]. Neutralizada por interceptor 14 (d = 8.7 m)"
+      },
+      {
+        "t": 164.9,
+        "texto": "Amenaza 14: Evaluada → Enganchada [ASIGNACION_INTERCEPTOR]. Interceptor asignado desde lanzador 1 (TTI 32.5 s)"
+      },
+      {
+        "t": 166.9,
+        "texto": "Interceptor 15 lanzado contra amenaza 14"
+      },
+      {
+        "t": 175.28,
+        "texto": "Amenaza 14: Enganchada → Neutralizada [INTERCEPCION_EXITOSA]. Neutralizada por interceptor 15 (d = 8.3 m)"
+      },
+      {
+        "t": 175.9,
+        "texto": "Amenaza 20: Evaluada → Enganchada [ASIGNACION_INTERCEPTOR]. Interceptor asignado desde lanzador 1 (TTI 32.7 s)"
+      },
+      {
+        "t": 177.9,
+        "texto": "Interceptor 16 lanzado contra amenaza 20"
+      },
+      {
+        "t": 186.3,
+        "texto": "Amenaza 20: Enganchada → Neutralizada [INTERCEPCION_EXITOSA]. Neutralizada por interceptor 16 (d = 9.1 m)"
+      },
+      {
+        "t": 194.4,
+        "texto": "Amenaza 17: Evaluada → Enganchada [ASIGNACION_INTERCEPTOR]. Interceptor asignado desde lanzador 1 (TTI 33.2 s)"
+      },
+      {
+        "t": 196.4,
+        "texto": "Interceptor 17 lanzado contra amenaza 17"
+      },
+      {
+        "t": 204.84,
+        "texto": "Amenaza 17: Enganchada → Neutralizada [INTERCEPCION_EXITOSA]. Neutralizada por interceptor 17 (d = 9.2 m)"
+      },
+      {
+        "t": 204.84,
+        "texto": "Fin: el buque SOBREVIVE"
+      }
+    ],
+    "amenazas": [
+      {
+        "id": 1,
+        "tipo": "balistica",
+        "estadoFinal": "NEU",
+        "clasif": "letal",
+        "enganches": 1,
+        "impactoLetal": false,
+        "historial": [
+          {
+            "t": 5.02,
+            "de": "ESP",
+            "a": "ND",
+            "motivo": "Lanzamiento (balística) a 18.8 km"
+          },
+          {
+            "t": 5.24,
+            "de": "ND",
+            "a": "RAS",
+            "motivo": "Primera detección: se abre track"
+          },
+          {
+            "t": 7.24,
+            "de": "RAS",
+            "a": "EVA",
+            "motivo": "Evaluada inocua (TTI 68.3 s)"
+          },
+          {
+            "t": 46.9,
+            "de": "EVA",
+            "a": "ENG",
+            "motivo": "Interceptor asignado desde lanzador 2 (TTI 26.2 s)"
+          },
+          {
+            "t": 57.36,
+            "de": "ENG",
+            "a": "NEU",
+            "motivo": "Neutralizada por interceptor 2 (d = 14.0 m)"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "tipo": "balistica",
+        "estadoFinal": "NEU",
+        "clasif": "letal",
+        "enganches": 1,
+        "impactoLetal": false,
+        "historial": [
+          {
+            "t": 8.02,
+            "de": "ESP",
+            "a": "ND",
+            "motivo": "Lanzamiento (balística) a 25.0 km"
+          },
+          {
+            "t": 8.18,
+            "de": "ND",
+            "a": "RAS",
+            "motivo": "Primera detección: se abre track"
+          },
+          {
+            "t": 10.18,
+            "de": "RAS",
+            "a": "EVA",
+            "motivo": "Evaluada inocua (TTI 80.3 s)"
+          },
+          {
+            "t": 62.7,
+            "de": "EVA",
+            "a": "ENG",
+            "motivo": "Interceptor asignado desde lanzador 1 (TTI 24.4 s)"
+          },
+          {
+            "t": 73.34,
+            "de": "ENG",
+            "a": "NEU",
+            "motivo": "Neutralizada por interceptor 3 (d = 14.3 m)"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "tipo": "balistica",
+        "estadoFinal": "NEU",
+        "clasif": "letal",
+        "enganches": 1,
+        "impactoLetal": false,
+        "historial": [
+          {
+            "t": 11.02,
+            "de": "ESP",
+            "a": "ND",
+            "motivo": "Lanzamiento (balística) a 16.2 km"
+          },
+          {
+            "t": 11.28,
+            "de": "ND",
+            "a": "RAS",
+            "motivo": "Primera detección: se abre track"
+          },
+          {
+            "t": 13.28,
+            "de": "RAS",
+            "a": "EVA",
+            "motivo": "Evaluada inocua (TTI 62.9 s)"
+          },
+          {
+            "t": 46.4,
+            "de": "EVA",
+            "a": "ENG",
+            "motivo": "Interceptor asignado desde lanzador 1 (TTI 27.7 s)"
+          },
+          {
+            "t": 56.88,
+            "de": "ENG",
+            "a": "NEU",
+            "motivo": "Neutralizada por interceptor 1 (d = 18.5 m)"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "tipo": "rasante",
+        "estadoFinal": "NEU",
+        "clasif": "letal",
+        "enganches": 1,
+        "impactoLetal": false,
+        "historial": [
+          {
+            "t": 14.02,
+            "de": "ESP",
+            "a": "ND",
+            "motivo": "Lanzamiento (rasante) a 32.5 km"
+          },
+          {
+            "t": 25.24,
+            "de": "ND",
+            "a": "RAS",
+            "motivo": "Primera detección: se abre track"
+          },
+          {
+            "t": 27.24,
+            "de": "RAS",
+            "a": "EVA",
+            "motivo": "Evaluada letal (TTI 129.9 s)"
+          },
+          {
+            "t": 124.3,
+            "de": "EVA",
+            "a": "ENG",
+            "motivo": "Interceptor asignado desde lanzador 1 (TTI 32.9 s)"
+          },
+          {
+            "t": 134.78,
+            "de": "ENG",
+            "a": "NEU",
+            "motivo": "Neutralizada por interceptor 12 (d = 6.5 m)"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "tipo": "balistica",
+        "estadoFinal": "IMP",
+        "clasif": "inocua",
+        "enganches": 0,
+        "impactoLetal": false,
+        "historial": [
+          {
+            "t": 17.02,
+            "de": "ESP",
+            "a": "ND",
+            "motivo": "Lanzamiento (balística) a 22.4 km"
+          },
+          {
+            "t": 17.22,
+            "de": "ND",
+            "a": "RAS",
+            "motivo": "Primera detección: se abre track"
+          },
+          {
+            "t": 19.22,
+            "de": "RAS",
+            "a": "EVA",
+            "motivo": "Evaluada inocua (TTI 75.5 s)"
+          },
+          {
+            "t": 91.96,
+            "de": "EVA",
+            "a": "IMP",
+            "motivo": "Impacto inocuo en el mar a 746 m"
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "tipo": "balistica",
+        "estadoFinal": "NEU",
+        "clasif": "letal",
+        "enganches": 1,
+        "impactoLetal": false,
+        "historial": [
+          {
+            "t": 20.02,
+            "de": "ESP",
+            "a": "ND",
+            "motivo": "Lanzamiento (balística) a 28.6 km"
+          },
+          {
+            "t": 20.32,
+            "de": "ND",
+            "a": "RAS",
+            "motivo": "Primera detección: se abre track"
+          },
+          {
+            "t": 22.32,
+            "de": "RAS",
+            "a": "EVA",
+            "motivo": "Evaluada inocua (TTI 87.2 s)"
+          },
+          {
+            "t": 82.5,
+            "de": "EVA",
+            "a": "ENG",
+            "motivo": "Interceptor asignado desde lanzador 1 (TTI 23.1 s)"
+          },
+          {
+            "t": 92.98,
+            "de": "ENG",
+            "a": "NEU",
+            "motivo": "Neutralizada por interceptor 5 (d = 17.2 m)"
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "tipo": "rasante",
+        "estadoFinal": "NEU",
+        "clasif": "letal",
+        "enganches": 1,
+        "impactoLetal": false,
+        "historial": [
+          {
+            "t": 23.02,
+            "de": "ESP",
+            "a": "ND",
+            "motivo": "Lanzamiento (rasante) a 36.6 km"
+          },
+          {
+            "t": 54.18,
+            "de": "ND",
+            "a": "RAS",
+            "motivo": "Primera detección: se abre track"
+          },
+          {
+            "t": 56.18,
+            "de": "RAS",
+            "a": "EVA",
+            "motivo": "Evaluada inocua (TTI 127.2 s)"
+          },
+          {
+            "t": 150.7,
+            "de": "EVA",
+            "a": "ENG",
+            "motivo": "Interceptor asignado desde lanzador 1 (TTI 32.7 s)"
+          },
+          {
+            "t": 161.18,
+            "de": "ENG",
+            "a": "NEU",
+            "motivo": "Neutralizada por interceptor 14 (d = 8.7 m)"
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "tipo": "balistica",
+        "estadoFinal": "NEU",
+        "clasif": "letal",
+        "enganches": 1,
+        "impactoLetal": false,
+        "historial": [
+          {
+            "t": 26.02,
+            "de": "ESP",
+            "a": "ND",
+            "motivo": "Lanzamiento (balística) a 19.8 km"
+          },
+          {
+            "t": 26.26,
+            "de": "ND",
+            "a": "RAS",
+            "motivo": "Primera detección: se abre track"
+          },
+          {
+            "t": 28.26,
+            "de": "RAS",
+            "a": "EVA",
+            "motivo": "Evaluada inocua (TTI 70.6 s)"
+          },
+          {
+            "t": 70.4,
+            "de": "EVA",
+            "a": "ENG",
+            "motivo": "Interceptor asignado desde lanzador 1 (TTI 25.8 s)"
+          },
+          {
+            "t": 80.9,
+            "de": "ENG",
+            "a": "NEU",
+            "motivo": "Neutralizada por interceptor 4 (d = 14.1 m)"
+          }
+        ]
+      },
+      {
+        "id": 9,
+        "tipo": "balistica",
+        "estadoFinal": "NEU",
+        "clasif": "letal",
+        "enganches": 1,
+        "impactoLetal": false,
+        "historial": [
+          {
+            "t": 29.02,
+            "de": "ESP",
+            "a": "ND",
+            "motivo": "Lanzamiento (balística) a 26.0 km"
+          },
+          {
+            "t": 29.2,
+            "de": "ND",
+            "a": "RAS",
+            "motivo": "Primera detección: se abre track"
+          },
+          {
+            "t": 31.2,
+            "de": "RAS",
+            "a": "EVA",
+            "motivo": "Evaluada inocua (TTI 82.2 s)"
+          },
+          {
+            "t": 85.7,
+            "de": "EVA",
+            "a": "ENG",
+            "motivo": "Interceptor asignado desde lanzador 2 (TTI 24.3 s)"
+          },
+          {
+            "t": 96.4,
+            "de": "ENG",
+            "a": "NEU",
+            "motivo": "Neutralizada por interceptor 6 (d = 1.8 m)"
+          }
+        ]
+      },
+      {
+        "id": 10,
+        "tipo": "rasante",
+        "estadoFinal": "NEU",
+        "clasif": "letal",
+        "enganches": 1,
+        "impactoLetal": false,
+        "historial": [
+          {
+            "t": 32.02,
+            "de": "ESP",
+            "a": "ND",
+            "motivo": "Lanzamiento (rasante) a 30.8 km"
+          },
+          {
+            "t": 36.28,
+            "de": "ND",
+            "a": "RAS",
+            "motivo": "Primera detección: se abre track"
+          },
+          {
+            "t": 38.28,
+            "de": "RAS",
+            "a": "EVA",
+            "motivo": "Evaluada letal (TTI 130.2 s)"
+          },
+          {
+            "t": 135.3,
+            "de": "EVA",
+            "a": "ENG",
+            "motivo": "Interceptor asignado desde lanzador 1 (TTI 33.2 s)"
+          },
+          {
+            "t": 145.8,
+            "de": "ENG",
+            "a": "NEU",
+            "motivo": "Neutralizada por interceptor 13 (d = 7.6 m)"
+          }
+        ]
+      },
+      {
+        "id": 11,
+        "tipo": "balistica",
+        "estadoFinal": "IMP",
+        "clasif": "inocua",
+        "enganches": 0,
+        "impactoLetal": false,
+        "historial": [
+          {
+            "t": 35.02,
+            "de": "ESP",
+            "a": "ND",
+            "motivo": "Lanzamiento (balística) a 17.2 km"
+          },
+          {
+            "t": 35.3,
+            "de": "ND",
+            "a": "RAS",
+            "motivo": "Primera detección: se abre track"
+          },
+          {
+            "t": 37.3,
+            "de": "RAS",
+            "a": "EVA",
+            "motivo": "Evaluada inocua (TTI 65.3 s)"
+          },
+          {
+            "t": 100.4,
+            "de": "EVA",
+            "a": "IMP",
+            "motivo": "Impacto inocuo en el mar a 747 m"
+          }
+        ]
+      },
+      {
+        "id": 12,
+        "tipo": "balistica",
+        "estadoFinal": "NEU",
+        "clasif": "letal",
+        "enganches": 1,
+        "impactoLetal": false,
+        "historial": [
+          {
+            "t": 38,
+            "de": "ESP",
+            "a": "ND",
+            "motivo": "Lanzamiento (balística) a 23.5 km"
+          },
+          {
+            "t": 38.24,
+            "de": "ND",
+            "a": "RAS",
+            "motivo": "Primera detección: se abre track"
+          },
+          {
+            "t": 40.24,
+            "de": "RAS",
+            "a": "EVA",
+            "motivo": "Evaluada inocua (TTI 77.5 s)"
+          },
+          {
+            "t": 89.7,
+            "de": "EVA",
+            "a": "ENG",
+            "motivo": "Interceptor asignado desde lanzador 1 (TTI 25.0 s)"
+          },
+          {
+            "t": 100.38,
+            "de": "ENG",
+            "a": "NEU",
+            "motivo": "Neutralizada por interceptor 7 (d = 20.0 m)"
+          }
+        ]
+      },
+      {
+        "id": 13,
+        "tipo": "balistica",
+        "estadoFinal": "NEU",
+        "clasif": "letal",
+        "enganches": 1,
+        "impactoLetal": false,
+        "historial": [
+          {
+            "t": 41,
+            "de": "ESP",
+            "a": "ND",
+            "motivo": "Lanzamiento (balística) a 29.7 km"
+          },
+          {
+            "t": 41.16,
+            "de": "ND",
+            "a": "RAS",
+            "motivo": "Primera detección: se abre track"
+          },
+          {
+            "t": 43.16,
+            "de": "RAS",
+            "a": "EVA",
+            "motivo": "Evaluada inocua (TTI 88.4 s)"
+          },
+          {
+            "t": 104.1,
+            "de": "EVA",
+            "a": "ENG",
+            "motivo": "Interceptor asignado desde lanzador 1 (TTI 23.5 s)"
+          },
+          {
+            "t": 114.86,
+            "de": "ENG",
+            "a": "NEU",
+            "motivo": "Neutralizada por interceptor 10 (d = 2.2 m)"
+          }
+        ]
+      },
+      {
+        "id": 14,
+        "tipo": "rasante",
+        "estadoFinal": "NEU",
+        "clasif": "letal",
+        "enganches": 1,
+        "impactoLetal": false,
+        "historial": [
+          {
+            "t": 44,
+            "de": "ESP",
+            "a": "ND",
+            "motivo": "Lanzamiento (rasante) a 34.9 km"
+          },
+          {
+            "t": 66.22,
+            "de": "ND",
+            "a": "RAS",
+            "motivo": "Primera detección: se abre track"
+          },
+          {
+            "t": 68.22,
+            "de": "RAS",
+            "a": "EVA",
+            "motivo": "Evaluada letal (TTI 129.1 s)"
+          },
+          {
+            "t": 164.9,
+            "de": "EVA",
+            "a": "ENG",
+            "motivo": "Interceptor asignado desde lanzador 1 (TTI 32.5 s)"
+          },
+          {
+            "t": 175.28,
+            "de": "ENG",
+            "a": "NEU",
+            "motivo": "Neutralizada por interceptor 15 (d = 8.3 m)"
+          }
+        ]
+      },
+      {
+        "id": 15,
+        "tipo": "balistica",
+        "estadoFinal": "NEU",
+        "clasif": "letal",
+        "enganches": 1,
+        "impactoLetal": false,
+        "historial": [
+          {
+            "t": 47,
+            "de": "ESP",
+            "a": "ND",
+            "motivo": "Lanzamiento (balística) a 20.9 km"
+          },
+          {
+            "t": 47.28,
+            "de": "ND",
+            "a": "RAS",
+            "motivo": "Primera detección: se abre track"
+          },
+          {
+            "t": 49.26,
+            "de": "RAS",
+            "a": "EVA",
+            "motivo": "Evaluada inocua (TTI 72.7 s)"
+          },
+          {
+            "t": 93.9,
+            "de": "EVA",
+            "a": "ENG",
+            "motivo": "Interceptor asignado desde lanzador 1 (TTI 25.4 s)"
+          },
+          {
+            "t": 104.4,
+            "de": "ENG",
+            "a": "NEU",
+            "motivo": "Neutralizada por interceptor 8 (d = 4.4 m)"
+          }
+        ]
+      },
+      {
+        "id": 16,
+        "tipo": "balistica",
+        "estadoFinal": "IMP",
+        "clasif": "inocua",
+        "enganches": 0,
+        "impactoLetal": false,
+        "historial": [
+          {
+            "t": 50,
+            "de": "ESP",
+            "a": "ND",
+            "motivo": "Lanzamiento (balística) a 27.1 km"
+          },
+          {
+            "t": 50.2,
+            "de": "ND",
+            "a": "RAS",
+            "motivo": "Primera detección: se abre track"
+          },
+          {
+            "t": 52.2,
+            "de": "RAS",
+            "a": "EVA",
+            "motivo": "Evaluada inocua (TTI 84.1 s)"
+          },
+          {
+            "t": 132.96,
+            "de": "EVA",
+            "a": "IMP",
+            "motivo": "Impacto inocuo en el mar a 746 m"
+          }
+        ]
+      },
+      {
+        "id": 17,
+        "tipo": "rasante",
+        "estadoFinal": "NEU",
+        "clasif": "letal",
+        "enganches": 1,
+        "impactoLetal": false,
+        "historial": [
+          {
+            "t": 53,
+            "de": "ESP",
+            "a": "ND",
+            "motivo": "Lanzamiento (rasante) a 39.1 km"
+          },
+          {
+            "t": 95.32,
+            "de": "ND",
+            "a": "RAS",
+            "motivo": "Primera detección: se abre track"
+          },
+          {
+            "t": 97.32,
+            "de": "RAS",
+            "a": "EVA",
+            "motivo": "Evaluada inocua (TTI 130.2 s)"
+          },
+          {
+            "t": 194.4,
+            "de": "EVA",
+            "a": "ENG",
+            "motivo": "Interceptor asignado desde lanzador 1 (TTI 33.2 s)"
+          },
+          {
+            "t": 204.84,
+            "de": "ENG",
+            "a": "NEU",
+            "motivo": "Neutralizada por interceptor 17 (d = 9.2 m)"
+          }
+        ]
+      },
+      {
+        "id": 18,
+        "tipo": "balistica",
+        "estadoFinal": "NEU",
+        "clasif": "letal",
+        "enganches": 1,
+        "impactoLetal": false,
+        "historial": [
+          {
+            "t": 56,
+            "de": "ESP",
+            "a": "ND",
+            "motivo": "Lanzamiento (balística) a 18.3 km"
+          },
+          {
+            "t": 56.3,
+            "de": "ND",
+            "a": "RAS",
+            "motivo": "Primera detección: se abre track"
+          },
+          {
+            "t": 58.3,
+            "de": "RAS",
+            "a": "EVA",
+            "motivo": "Evaluada inocua (TTI 67.7 s)"
+          },
+          {
+            "t": 96.9,
+            "de": "EVA",
+            "a": "ENG",
+            "motivo": "Interceptor asignado desde lanzador 2 (TTI 26.7 s)"
+          },
+          {
+            "t": 107.44,
+            "de": "ENG",
+            "a": "NEU",
+            "motivo": "Neutralizada por interceptor 9 (d = 13.3 m)"
+          }
+        ]
+      },
+      {
+        "id": 19,
+        "tipo": "balistica",
+        "estadoFinal": "NEU",
+        "clasif": "letal",
+        "enganches": 1,
+        "impactoLetal": false,
+        "historial": [
+          {
+            "t": 59,
+            "de": "ESP",
+            "a": "ND",
+            "motivo": "Lanzamiento (balística) a 24.5 km"
+          },
+          {
+            "t": 59.24,
+            "de": "ND",
+            "a": "RAS",
+            "motivo": "Primera detección: se abre track"
+          },
+          {
+            "t": 61.24,
+            "de": "RAS",
+            "a": "EVA",
+            "motivo": "Evaluada inocua (TTI 79.6 s)"
+          },
+          {
+            "t": 113.4,
+            "de": "EVA",
+            "a": "ENG",
+            "motivo": "Interceptor asignado desde lanzador 1 (TTI 24.2 s)"
+          },
+          {
+            "t": 123.92,
+            "de": "ENG",
+            "a": "NEU",
+            "motivo": "Neutralizada por interceptor 11 (d = 1.1 m)"
+          }
+        ]
+      },
+      {
+        "id": 20,
+        "tipo": "rasante",
+        "estadoFinal": "NEU",
+        "clasif": "letal",
+        "enganches": 1,
+        "impactoLetal": false,
+        "historial": [
+          {
+            "t": 62,
+            "de": "ESP",
+            "a": "ND",
+            "motivo": "Lanzamiento (rasante) a 33.2 km"
+          },
+          {
+            "t": 78.26,
+            "de": "ND",
+            "a": "RAS",
+            "motivo": "Primera detección: se abre track"
+          },
+          {
+            "t": 80.26,
+            "de": "RAS",
+            "a": "EVA",
+            "motivo": "Evaluada letal (TTI 128.3 s)"
+          },
+          {
+            "t": 175.9,
+            "de": "EVA",
+            "a": "ENG",
+            "motivo": "Interceptor asignado desde lanzador 1 (TTI 32.7 s)"
+          },
+          {
+            "t": 186.3,
+            "de": "ENG",
+            "a": "NEU",
+            "motivo": "Neutralizada por interceptor 16 (d = 9.1 m)"
+          }
+        ]
+      }
+    ]
+  }
+}

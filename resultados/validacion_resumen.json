@@ -1,0 +1,20 @@
+{
+  "vacio": {
+    "v0": 300,
+    "theta_deg": 45,
+    "T_vuelo_s": 43.26289494495352,
+    "alcance_analitico_m": 9177.445916801355,
+    "altura_max_analitica_m": 2294.361479200338
+  },
+  "arrastre": {
+    "kd": 0.00004523893421169302,
+    "v_terminal_ms": 420.66473994407335,
+    "z0": 10000,
+    "tf": 30,
+    "z_analitica_m": 5905.848147193201,
+    "v_analitica_ms": -254.06742416981942,
+    "orden_rk4": 4.000860845609944,
+    "orden_euler": 1.0017774454136326
+  },
+  "orden_euler_vacio": 1.0004456099031027
+}

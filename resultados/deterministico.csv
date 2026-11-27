@@ -1,0 +1,4 @@
+N_a,impactosLetales,impactosInocuos,neutralizadas,interceptoresLanzados,capturasFallidas,pasadas,autodestruccion,reenganches,rechazosCapacidad,descartesTTI,perdidasTrack,falsasAlarmas,erroresClasificacion,letalesNoEnganchadas,sobrevive,noResueltas,interceptoresRestantes,tFin,Hs,viento
+5,0,0,5,5,0,0,0,0,0,0,0,0,0,0,true,0,15,155.18000000000558,1.25,7.1
+10,0,1,9,9,0,0,0,0,0,0,0,0,0,0,true,0,11,161.18000000000865,1.25,7.1
+20,0,3,17,17,0,0,0,0,0,0,0,0,0,0,true,0,3,204.84000000003098,1.25,7.1
