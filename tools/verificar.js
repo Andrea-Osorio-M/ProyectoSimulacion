@@ -10,9 +10,7 @@ const existe = (f) => fs.existsSync(path.join(RAIZ, f));
 
 // 1. Entregables independientes y configuración externa
 for (const f of [
-  'index.html', 'Ejecutar_Batalla_Naval.bat', 'config.json',
-  'LEEME.md', 'LEEME.pdf', 'Documento_Referencia_Batalla_Naval.pdf',
-  'SUSTENTACION.md', 'SUSTENTACION.pdf',
+  'index.html', 'config.json', 'LEEME.md',
   'js/vendor/three.bundle.js', 'js/rng.js', 'js/config.js', 'js/fisica.js',
   'js/motor.js', 'js/montecarlo.js', 'js/escena3d.js', 'js/render.js',
   'js/graficos.js', 'js/interfaz.js',

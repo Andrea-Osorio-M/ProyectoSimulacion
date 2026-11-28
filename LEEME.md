@@ -19,14 +19,14 @@ Simulador computacional en tiempo discreto-continuo con tres subsistemas integra
 | Memoria | 4 GB de RAM |
 | Instalación / IDE | **Ninguna.** No requiere IDE, compilador, servidor ni conexión a internet |
 
-Para regenerar resultados y documentos técnicos (opcional): Node.js 18+ y Python 3.10+ con `matplotlib`, `numpy`, `pillow` y `reportlab`.
+Para regenerar resultados y figuras (opcional): Node.js 18+ y Python 3.10+ con `matplotlib`, `numpy` y `scipy`.
 
 ---
 
 ## 2. Ejecución (sin IDE ni compilación)
 
 1. Descomprimir o copiar la carpeta del proyecto en cualquier ubicación de una máquina limpia.
-2. En Windows, hacer doble clic en **`Ejecutar_Batalla_Naval.bat`**, o hacer doble clic directamente sobre **`index.html`** en cualquier sistema operativo.
+2. Hacer doble clic sobre **`index.html`** en cualquier sistema operativo, o abrir la versión publicada en [proyectosimulacion-seven.vercel.app](https://proyectosimulacion-seven.vercel.app/).
 3. Pulsar **Iniciar** en la barra de reproducción, o abrir **Escenario → Modo demo** para cargar el escenario curado de sustentación.
 4. Recorrer las seis vistas de la barra superior (sección 5).
 
@@ -72,12 +72,12 @@ Cambiar de vista no pausa ni reinicia la corrida: el encabezado de cada vista mu
 
 ## 6. Corrida de ejemplo
 
-1. Abrir `index.html` (o `Ejecutar_Batalla_Naval.bat`) y pulsar **Modo Demo** (semilla `20261120`, `N_a = 10`, modo Estocástico, velocidad `×10`).
+1. Abrir `index.html` y pulsar **Modo Demo** (semilla `20261120`, `N_a = 10`, modo Estocástico, velocidad `×10`).
 2. En la escena 3D (cuadrícula naval `A–J × 1–10`, buque al centro, anillos de zona defendida, intercepción 5 km, horizonte rasante ~29,9 km y cobertura balística ~37,8 km) aparecen las amenazas desde `t = 5 s`.
 3. Se distinguen visualmente amenazas balísticas (conos en arco) y rasantes (misiles horizontales a `5 m` sobre el mar), marcadores azules de **detección**, trayectoria predicha, **PIP** y línea de guiado del interceptor, destello y marcador naranja `↺` de **fallo**, **re-enganche** y marcadores finales de neutralización/impacto.
 4. **Resultado esperado con la semilla `20261120`:** el buque sobrevive con **8** amenazas neutralizadas, **2** impactos inocuos en el mar, **0** impactos letales, **10** interceptores lanzados y **2** fallos de captura seguidos de **2** re-enganches exitosos.
 5. Al cambiar a modo **Determinístico** (`N_a = 10`), el buque sobrevive con **9** neutralizadas y **1** impacto inocuo.
-6. En la vista **Experimentos → Monte Carlo oficial** (`N = 1000` corridas por nivel), los resultados de referencia del documento son: `N_a = 5 → 96,2 %`, `N_a = 10 → 91,1 %` y `N_a = 20 → 21,3 %` de supervivencia.
+6. En la vista **Experimentos → Monte Carlo oficial** (`N = 1000` corridas por nivel), los resultados de referencia son: `N_a = 5 → 96,2 %`, `N_a = 10 → 91,1 %` y `N_a = 20 → 21,3 %` de supervivencia.
 
 ---
 
@@ -85,11 +85,8 @@ Cambiar de vista no pausa ni reinicia la corrida: el encabezado de cada vista mu
 
 ```text
 index.html                         Interfaz web principal (escena 3D + panel de control)
-Ejecutar_Batalla_Naval.bat         Lanzador directo en Windows (sin IDE)
 config.json                        Configuración externa editable en JSON
-LEEME.md / LEEME.pdf               Manual de ejecución y solución de problemas
-Documento_Referencia_Batalla_Naval.pdf  Documento técnico completo (D1–D6, formato IEEE)
-SUSTENTACION.md / SUSTENTACION.pdf Guión de sustentación (≤ 15 min) y preguntas clave
+LEEME.md                           Manual de ejecución y solución de problemas
 css/estilos.css                    Estilos de la interfaz
 css/observatorio3d.css             Estilos del visor 3D (puente, FPS, pantalla completa)
 css/laboratorio.css                Estilos de las vistas científicas
@@ -118,18 +115,16 @@ tools/
 ├── analizar_boya.py               Procesa serie histórica real NOAA NDBC 42058
 ├── experimentos.js                Generación reproducible de resultados CSV/JSON
 ├── empaquetar_laboratorio.js      Empaqueta resultados/ y la serie NOAA en js/datos_laboratorio.js
-├── generar_leeme.py               Regenera solo LEEME.pdf con la navegación vigente
 ├── figuras.py                     Generación de figuras estadísticas (matplotlib)
-├── render_diagramas.py            Diagramas vectoriales de arquitectura, estados y control de fuego
-└── generar_documentos.py          Generador de los PDF técnicos desde resultados reales
+└── render_diagramas.py            Diagramas vectoriales de arquitectura, estados y control de fuego
 datos/                             Serie histórica oficial NOAA NDBC 42058 (42058h2023.txt.gz, 13/04/2023–31/12/2023)
 resultados/                        Datos reales CSV y JSON producidos por experimentos.js
-figuras/                           Figuras y diagramas del documento de referencia
+figuras/                           Figuras y diagramas científicos (también en la vista Modelo matemático)
 ```
 
 ---
 
-## 8. Reproducción de validación, Monte Carlo y documento PDF
+## 8. Reproducción de validación, Monte Carlo y figuras
 
 ```bash
 python tools/analizar_boya.py       # procesa datos/42058h2023.txt.gz → resultados/boya_42058_resumen.json
@@ -137,9 +132,7 @@ node tools/experimentos.js todo     # validación, determinístico, Monte Carlo 
 node tools/experimentos.js boya     # comparación escenario base vs ajuste Boya NDBC 42058
 python tools/render_diagramas.py    # diagramas de arquitectura, máquina de estados y control de fuego
 python tools/figuras.py             # figuras científicas desde resultados/
-python tools/generar_documentos.py  # genera Documento_Referencia_Batalla_Naval.pdf, LEEME.pdf y SUSTENTACION.pdf
 node tools/empaquetar_laboratorio.js # actualiza js/datos_laboratorio.js para las vistas científicas
-python tools/generar_leeme.py       # regenera solo LEEME.pdf (no toca los documentos científicos)
 ```
 
 ---
@@ -158,8 +151,21 @@ python tools/generar_leeme.py       # regenera solo LEEME.pdf (no toca los docum
 
 ---
 
-## 10. Declaración de transparencia sobre uso de IA
+## 10. Recursos y licencias
+
+| Recurso | Origen | Licencia |
+|---|---|---|
+| Cielo panorámico *Kloppenheim 06 (Pure Sky)* (`js/texturas_marinas.js`) | Greg Zaal, edición del cielo de Jarod Guest, [Poly Haven](https://polyhaven.com/a/kloppenheim_06_puresky) | [CC0](https://polyhaven.com/license) |
+| Three.js 0.158 (`js/vendor/three.bundle.js`) | three.js authors | MIT (`js/vendor/LICENSE-three.txt`) |
+| IBM Plex Sans y Saira Stencil One (`fonts/`) | IBM; The Saira Stencil Project Authors (Omnibus-Type) | SIL Open Font License (`fonts/OFL-*.txt`) |
+| Serie histórica NOAA NDBC 42058 (`datos/`) | NOAA National Data Buoy Center | Datos públicos del gobierno de EE. UU. |
+
+El buque, el océano, los efectos y los instrumentos del puente se generan por código; no usan modelos ni texturas externas adicionales.
+
+---
+
+## 11. Declaración de transparencia sobre uso de IA
 
 Este proyecto contó con apoyo de herramientas de inteligencia artificial generativa para la auditoría del código, la formalización de la tabla de transiciones (`FAL` / re-enganche), la extensión de la dinámica ODE para trayectorias rasantes, mejoras en la visualización 3D y la automatización de tablas/documentos PDF a partir de los resultados ejecutados.
 
-En la fase de interfaz se usaron dos asistentes con responsabilidades separadas. **Codex (modelo GPT-6.2-Astra)** generó la capa visual del Observatorio: fragata procedural, océano, iluminación, explosiones, salpicaduras, vista Puente y cámaras (`js/buque.js`, `js/ambiente.js`, `js/acabado_marino.js`, `js/efectos_marinos.js`, `js/puente_mando.js`, `js/escena3d.js`, `css/observatorio3d.css`). **Claude (modelo Claude Opus 5.5)** orquestó el trabajo y generó las vistas científicas, el sistema de gráficas y el empaquetado de datos (`js/lab/`, `tools/empaquetar_laboratorio.js`, `css/laboratorio.css`). Ninguno modificó el motor ni los resultados. La verificación consistió en: (1) comparar los SHA-256 de los archivos científicos antes y después; (2) ejecutar `node tools/verificar.js` tras cada fase, con salida idéntica a la línea base; (3) comprobar que `tools/empaquetar_laboratorio.js` reproduce exactamente los conteos y medias de `resultados/boya_42058_resumen.json`; (4) comprobar que las curvas de validación del navegador reproducen los errores de `resultados/validacion_arrastre.csv` con diferencia cero y que el esquema del Monte Carlo interactivo reproduce 962 de 1000 sobrevivientes en N_a = 5; y (5) abrir la aplicación en un navegador automatizado a 1366 × 768, 1920 × 1080 y 2560 × 1440 sin errores de consola. Las interpretaciones escritas junto a las gráficas se contrastaron con los datos y se corrigieron cuando no coincidían. El detalle está en `MEJORAS_LABORATORIO_CIENTIFICO.md`. Todo el código y los resultados experimentales fueron verificados mediante pruebas de validación analítica (`RK4` vs. `Euler`), corridas determinísticas y ejecuciones reales de Monte Carlo por las integrantes **Laura Malagón** y **Andrea Osorio**, quienes comprenden y pueden defender técnicamente cada componente del sistema.
+En la fase de interfaz se usaron dos asistentes con responsabilidades separadas. **Codex (modelo GPT-6.2-Astra)** generó la capa visual del Observatorio: fragata procedural, océano, iluminación, explosiones, salpicaduras, vista Puente y cámaras (`js/buque.js`, `js/ambiente.js`, `js/acabado_marino.js`, `js/efectos_marinos.js`, `js/puente_mando.js`, `js/escena3d.js`, `css/observatorio3d.css`). **Claude (modelo Claude Opus 5.5)** orquestó el trabajo y generó las vistas científicas, el sistema de gráficas y el empaquetado de datos (`js/lab/`, `tools/empaquetar_laboratorio.js`, `css/laboratorio.css`). Ninguno modificó el motor ni los resultados. La verificación consistió en: (1) comparar los SHA-256 de los archivos científicos antes y después; (2) ejecutar `node tools/verificar.js` tras cada fase, con salida idéntica a la línea base; (3) comprobar que `tools/empaquetar_laboratorio.js` reproduce exactamente los conteos y medias de `resultados/boya_42058_resumen.json`; (4) comprobar que las curvas de validación del navegador reproducen los errores de `resultados/validacion_arrastre.csv` con diferencia cero y que el esquema del Monte Carlo interactivo reproduce 962 de 1000 sobrevivientes en N_a = 5; y (5) abrir la aplicación en un navegador automatizado a 1366 × 768, 1920 × 1080 y 2560 × 1440 sin errores de consola. Las interpretaciones escritas junto a las gráficas se contrastaron con los datos y se corrigieron cuando no coincidían. Todo el código y los resultados experimentales fueron verificados mediante pruebas de validación analítica (`RK4` vs. `Euler`), corridas determinísticas y ejecuciones reales de Monte Carlo por las integrantes **Laura Malagón** y **Andrea Osorio**, quienes comprenden y pueden defender técnicamente cada componente del sistema.

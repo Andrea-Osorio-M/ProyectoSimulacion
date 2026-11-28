@@ -14,7 +14,7 @@
   const { h, num, pct } = lab;
 
   // ---------------------------------------------------------------- variables
-  // Tabla 2 del documento de referencia (38 variables) con su clasificación.
+  // Matriz documentada del modelo (38 variables, criterio D1) con su clasificación.
   const DOC = [
     ['Vector posición amenaza', 'r_a = (x,y,z)', 'Coordenadas ENU respecto al origen', 'Cinemática', 'm', '[−80000, 80000] × [0, 20000]', 'Calculada', 'Variable de estado', 'Integración r_{k+1} = r_k + Φ_r(Δt) (RK4 o Euler)', 'js/fisica.js · F.rk4 / F.euler (s[0..2])'],
     ['Vector velocidad amenaza', 'v_a = (v_x,v_y,v_z)', 'Velocidad respecto al marco inercial', 'Cinemática', 'm/s', '[0, 1200]', 'Calculada', 'Variable de estado', 'Integración v_{k+1} = v_k + Φ_v(Δt) en derivBalistica/derivRasante', 'js/fisica.js · s[3..5]'],
@@ -118,7 +118,7 @@
     const filas = [];
     for (const d of DOC.concat(CODIGO)) {
       const p = procedenciaDoc(d[0]);
-      filas.push({ origen: CODIGO.includes(d) ? 'Código del motor' : 'Tabla 2 del documento', nombre: d[0], simbolo: d[1], descripcion: d[2], subsistema: d[3], unidad: d[4], base: d[5], actual: vivo[d[0]] || '—', rango: d[5], naturaleza: d[6], clase: d[7], regla: d[8], procedencia: PROCEDENCIA[p], codigo: d[9] });
+      filas.push({ origen: CODIGO.includes(d) ? 'Código del motor' : 'Matriz documentada (D1)', nombre: d[0], simbolo: d[1], descripcion: d[2], subsistema: d[3], unidad: d[4], base: d[5], actual: vivo[d[0]] || '—', rango: d[5], naturaleza: d[6], clase: d[7], regla: d[8], procedencia: PROCEDENCIA[p], codigo: d[9] });
     }
     for (const p of CH.config.PARAMETROS) {
       const pr = procedenciaParam(p.k);
@@ -141,7 +141,7 @@
     const porClase = {};
     for (const f of filas) porClase[f.clase] = (porClase[f.clase] || 0) + 1;
     cont.append(lab.seccion('Matriz integral de variables',
-      `Reúne las <b>38 variables</b> de la Tabla 2 del documento de referencia, <b>${CODIGO.length} variables adicionales</b> que existen en el código del motor y los <b>${CH.config.PARAMETROS.length} parámetros de configuración</b>. Un parámetro de configuración no es una variable independiente: casi todos son constantes de diseño que se leen al crear cada corrida. Los valores actuales salen de la corrida activa del Observatorio.`,
+      `Reúne las <b>38 variables</b> de la matriz documentada del modelo (D1), <b>${CODIGO.length} variables adicionales</b> que existen en el código del motor y los <b>${CH.config.PARAMETROS.length} parámetros de configuración</b>. Un parámetro de configuración no es una variable independiente: casi todos son constantes de diseño que se leen al crear cada corrida. Los valores actuales salen de la corrida activa del Observatorio.`,
       lab.indicadores([
         { t: 'Filas totales', v: String(filas.length) },
         { t: 'Variables documentadas', v: String(DOC.length), s: 'Tabla 2 (D1)' },
@@ -162,7 +162,7 @@
       filas,
     });
     document.addEventListener('ch:nueva-simulacion', () => tabla.actualizar(filasVariables()));
-    cont.appendChild(h('p', { class: 'lab-nota' }, '(*) Toma un valor nominal constante o cero en modo determinístico. La procedencia A–D sigue la Sección 8 del documento de referencia. Los parámetros que controlan el experimento (modo, semilla, Δt, integrador, t_max, Δt_p) se marcan como numéricos.'));
+    cont.appendChild(h('p', { class: 'lab-nota' }, '(*) Toma un valor nominal constante o cero en modo determinístico. La procedencia A–D sigue la clasificación de fuentes del proyecto. Los parámetros que controlan el experimento (modo, semilla, Δt, integrador, t_max, Δt_p) se marcan como numéricos.'));
   }
 
   // ---------------------------------------------------------------- ecuaciones (MathML)
@@ -220,7 +220,7 @@
     const filtro = h('select', { 'aria-label': 'Filtrar por grupo' }, h('option', { value: '' }, 'Todos los grupos'), grupos.map((g) => h('option', { value: g }, g)));
     const lista = h('div', { class: 'lab-ecuaciones' });
     cont.append(lab.seccion('Biblioteca de ecuaciones',
-      'Cada ecuación reproduce la formulación del documento de referencia (D2) y señala dónde se implementa. La notación se dibuja con MathML nativo del navegador, sin bibliotecas externas.',
+      'Cada ecuación reproduce la formulación del modelo (D2) y señala dónde se implementa. La notación se dibuja con MathML nativo del navegador, sin bibliotecas externas.',
       h('div', { class: 'lab-tabla-barra' }, h('label', { class: 'lab-buscar' }, buscador), filtro)), lista);
     function pintar() {
       const q = buscador.value.trim().toLowerCase();
@@ -375,7 +375,7 @@
     const N = CH.NOMBRE_ESTADO;
     cont.appendChild(lab.seccion('Máquina de estados finita (D3)',
       'Cada amenaza recorre los estados mediante la tabla declarativa <code>CH.TRANSICIONES</code>. Esta vista lee la tabla directamente del motor, por lo que siempre coincide con el código.'));
-    const fig = h('figure', { class: 'lab-figura' }, h('img', { src: 'figuras/estados.png', alt: 'Diagrama de estados finitos de cada amenaza', loading: 'lazy' }), h('figcaption', null, 'Figura 4 del documento. Flujo principal, pérdida de traza, fallo de interceptor y re-enganche.'));
+    const fig = h('figure', { class: 'lab-figura' }, h('img', { src: 'figuras/estados.png', alt: 'Diagrama de estados finitos de cada amenaza', loading: 'lazy' }), h('figcaption', null, 'Diagrama de estados. Flujo principal, pérdida de traza, fallo de interceptor y re-enganche.'));
     cont.appendChild(fig);
     const zona = h('div', { class: 'lab-seccion' });
     cont.appendChild(zona);
@@ -430,7 +430,7 @@
     ['sensibilidad.png', 'Figura 12. Sensibilidad paramétrica de 6 parámetros con bandas de Wilson al 95 % (N = 300).'],
   ];
   function vistaFuentes(cont) {
-    cont.appendChild(lab.seccion('Clasificación de procedencia', 'Cada constante y parámetro se clasifica en cuatro categorías explícitas para no presentar hipótesis de simulación como hechos empíricos (Sección 8 del documento).',
+    cont.appendChild(lab.seccion('Clasificación de procedencia', 'Cada constante y parámetro se clasifica en cuatro categorías explícitas para no presentar hipótesis de simulación como hechos empíricos (criterio de fuentes del proyecto).',
       h('div', { class: 'lab-categorias' }, CATEGORIAS.map(([k, t, d]) => h('article', { class: 'lab-categoria cat-' + k }, h('span', { class: 'lab-id' }, k), h('h5', null, t), h('p', null, d))))));
     cont.appendChild(lab.seccion('Supuestos estructurales del modelo', null,
       h('ul', { class: 'lab-lista' }, SUPUESTOS.map(([t, d]) => h('li', null, h('b', null, t + '. '), d)))));
@@ -443,7 +443,7 @@
       fig.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); } if (e.key === 'Escape') fig.classList.remove('ampliada'); });
       galeria.appendChild(fig);
     }
-    cont.appendChild(lab.seccion('Figuras del documento de referencia', 'Evidencia documental generada por <code>tools/figuras.py</code> y <code>tools/render_diagramas.py</code> a partir de los resultados oficiales. Haz clic en una figura para ampliarla.', galeria));
+    cont.appendChild(lab.seccion('Figuras científicas del proyecto', 'Evidencia documental generada por <code>tools/figuras.py</code> y <code>tools/render_diagramas.py</code> a partir de los resultados oficiales. Haz clic en una figura para ampliarla.', galeria));
     cont.appendChild(lab.seccion('Referencias (IEEE)', null, h('ol', { class: 'lab-referencias' }, REFERENCIAS.map((r) => h('li', null, r)))));
   }
 

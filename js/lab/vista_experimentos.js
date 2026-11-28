@@ -2,7 +2,7 @@
  * lab/vista_experimentos.js — Vista «Experimentos»
  * --------------------------------------------------------------------------
  * Separa con claridad:
- *   · Resultados OFICIALES (resultados/*.csv|json del documento), de solo
+ *   · Resultados OFICIALES (resultados/*.csv|json del estudio), de solo
  *     lectura, con su registro: semillas, N, configuración, método, archivos.
  *   · Ejecuciones INTERACTIVAS del usuario (Monte Carlo y sensibilidad del
  *     cuaderno original), registradas por sesión sin sustituir las oficiales.
@@ -66,7 +66,7 @@
     const corr = D().corridas;
     const det = D().deterministico;
     cont.appendChild(fichaRegistro({
-      tipo: 'oficial', etiqueta: 'Resultado oficial', titulo: 'Monte Carlo principal del documento (Sección 12)',
+      tipo: 'oficial', etiqueta: 'Resultado oficial', titulo: 'Monte Carlo principal del estudio',
       campos: [
         ['Tamaño muestral', `<b>N = ${mc[0].n}</b> corridas por nivel · ${mc.length * mc[0].n} corridas en total`],
         ['Niveles de saturación', mc.map((m) => 'N_a = ' + m.N_a).join(' · ')],
@@ -320,7 +320,7 @@
   const registroSesion = [];
   function vistaInteractiva(cont) {
     cont.appendChild(h('div', { class: 'lab-aviso' }, lab.sello('usuario', 'Resultados del usuario'),
-      h('p', null, 'Estas ejecuciones se calculan ahora en tu navegador con la configuración activa. Se registran aparte y nunca reemplazan los resultados oficiales del documento. Las curvas se dibujan con el componente original del cuaderno.')));
+      h('p', null, 'Estas ejecuciones se calculan ahora en tu navegador con la configuración activa. Se registran aparte y nunca reemplazan los resultados oficiales del estudio. Las curvas se dibujan con el componente original del cuaderno.')));
     const preset = h('button', { class: 'sec', onclick: () => {
       const n = document.querySelector('#mc-n'), niv = document.querySelector('#mc-niveles'), sem = document.querySelector('#mc-semilla');
       n.value = '1000'; niv.value = '5, 10, 20'; sem.value = '1000';
@@ -368,7 +368,7 @@
   lab.vistas = lab.vistas || {};
   lab.vistas.experimentos = {
     titulo: 'Experimentos',
-    descripcion: 'Resultados oficiales del documento y ejecuciones interactivas, siempre separados.',
+    descripcion: 'Resultados oficiales del estudio y ejecuciones interactivas, siempre separados.',
     montar(cont) {
       lab.pestanas(cont, [
         { id: 'oficial', titulo: 'Monte Carlo oficial (N = 1000)', render: vistaOficial },

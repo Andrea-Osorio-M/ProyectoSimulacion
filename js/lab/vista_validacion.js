@@ -255,7 +255,7 @@
   function vistaPaso(cont) {
     const d = V().dt_simulacion;
     cont.appendChild(lab.seccion('Sensibilidad del simulador completo al paso Δt',
-      'Monte Carlo de N = 300 corridas con N_a = 10 para tres pasos temporales (Tabla 8 del documento). Comprueba que el resultado estadístico no depende de Δt dentro del rango estudiado. ' + lab.sello('oficial', 'Resultado oficial').outerHTML));
+      'Monte Carlo de N = 300 corridas con N_a = 10 para tres pasos temporales (estudio oficial de Δt). Comprueba que el resultado estadístico no depende de Δt dentro del rango estudiado. ' + lab.sello('oficial', 'Resultado oficial').outerHTML));
     const rejilla = h('div', { class: 'lab-rejilla' });
     cont.appendChild(rejilla);
     rejilla.appendChild(lab.tarjeta({
