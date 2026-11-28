@@ -1,0 +1,59 @@
+.visor .fps-visor, .visor .salir-visor, .visor .reproduccion-visor {
+  position: absolute;
+  z-index: 3;
+  color: #e7f1ee;
+  background: #101f27ea;
+  border: 1px solid #74929770;
+  border-radius: 4px;
+  padding: 5px 9px;
+  font: 500 12px/1.3 "IBM Plex Sans", sans-serif;
+}
+.visor .fps-visor { top: 50px; left: 14px; font-variant-numeric: tabular-nums; }
+.visor :is(.salir-visor, .reproduccion-visor) { display: none; }
+:fullscreen .estacion .marco {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  border: 0;
+  border-radius: 0;
+  height: 100%;
+}
+:fullscreen .estacion .hud-camara:not([hidden]) {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  width: max-content;
+  max-width: 96%;
+  justify-content: center;
+  border: 1px solid #78939455;
+  border-radius: 6px;
+  background: #102129eb;
+  color: #d7e5e7;
+}
+:fullscreen .hud-camara button { color: #c5d6d8; }
+:fullscreen .visor .salir-visor { display: block; right: 14px; top: 50px; }
+:fullscreen .visor:has(.clave[open]) .salir-visor { top: auto; bottom: 103px; }
+:fullscreen .visor .reproduccion-visor { display: block; right: 14px; top: 84px; }
+:fullscreen .visor:has(.clave[open]) .reproduccion-visor { top: auto; bottom: 135px; }
+:fullscreen .visor .reproduccion-visor summary { cursor: pointer; }
+:fullscreen .estacion:has(.reproduccion-visor[open]) .transporte,
+:fullscreen .estacion .transporte:focus-within {
+  position: fixed;
+  inset: auto max(12px, 15vw) 65px;
+  z-index: 21;
+  background: var(--blanco);
+}
+@media (max-width: 1050px) {
+  :fullscreen .visor :is(.rumbo, .rotulo-buque) { bottom: 82px; }
+}
+.visor:has(.en-puente) .rumbo { display: none; }
+.escena3d .fundido-puente {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+

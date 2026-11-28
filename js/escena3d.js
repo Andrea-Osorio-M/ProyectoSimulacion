@@ -108,7 +108,7 @@
 
       this.objetos = new Map();
       this.objInterceptores = new Map();
-      this.efectos = [];
+      this.efectos = CH.crearEfectosMarinos(this.scene);
       this.seleccion = null;
       this.modo = 'orbital';
       this.tableroActivo = true;
@@ -116,6 +116,11 @@
       this.objetivoPrevio = new T.Vector3();
       this.tmp = new T.Vector3();
       this.reloj = performance.now();
+      this.puente = CH.crearPuente();
+      this.scene.add(this.puente.grupo);
+      this.ojoPuente = new T.Vector3(0, .01804, -.02665);
+      this.giro = this.inclinacion = 0;
+      this.enPantalla = true;
       this._eventos();
       this.calidad('medio');
       this.camara('orbital', true);
@@ -239,7 +244,8 @@
     }
 
     _buque() {
-      const {grupo, antena} = CH.crearBuque();
+      const {grupo, antena, ventanas} = CH.crearBuque();
+      this.ventanas = ventanas;
       this.buque = grupo;
       grupo.traverse((o) => {
         if (o.isMesh) o.layers.enable(1);
@@ -263,6 +269,7 @@
         this.sol.shadow.mapSize.set(lado, lado);
       }
       this.ambiente.calidad(nivel);
+      this.efectos.calidad(nivel);
       const usarFiltro = nivel === 'alto' || nivel === 'ultra';
       if (usarFiltro && !this.filtro) this.filtro = CH.crearFiltroMarino(this.renderer);
       if (!usarFiltro && this.filtro) {
@@ -328,7 +335,7 @@
       this.scene.add(marca);
       const o = {
         a, grupo, cuerpo, mat, et, rastro, lineaRastro, nRastro: 0, tallo, pred, predRef: null, marca,
-        estado: a.estado, clasif: a.clasif, mDet: null, nFallos: 0, marcadores: [],
+        estado: 'ESP', clasif: a.clasif, mDet: null, nFallos: 0, marcadores: [],
       };
       this.objetos.set(a, o);
       return o;
@@ -392,30 +399,6 @@
       });
     }
 
-    /** Efecto visual: destello (neutralizada), fallo (re-enganche) o salpicadura (impacto). */
-    _efecto(tipo, pos, letal) {
-      if (tipo === 'neutralizada') {
-        const m = new T.Mesh(new T.SphereGeometry(1, 20, 14), new T.MeshBasicMaterial({ color: 0x2fbf73, transparent: true, opacity: 0.75, depthWrite: false }));
-        m.position.copy(pos);
-        this.scene.add(m);
-        this.efectos.push({ m, t0: performance.now(), dur: 1400, tipo });
-      } else if (tipo === 'fallo') {
-        const m = new T.Mesh(new T.SphereGeometry(1, 14, 10), new T.MeshBasicMaterial({ color: 0xe65100, wireframe: true, transparent: true, opacity: 0.9, depthWrite: false }));
-        m.position.copy(pos);
-        this.scene.add(m);
-        this.efectos.push({ m, t0: performance.now(), dur: 1200, tipo: 'neutralizada' });
-      } else {
-        const color = letal ? 0xc8102e : 0xdfe9ee;
-        const anillo = new T.Mesh(new T.RingGeometry(0.8, 1, 40).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, depthWrite: false, side: T.DoubleSide }));
-        anillo.position.set(pos.x, 0.01, pos.z);
-        const columna = new T.Mesh(new T.CylinderGeometry(0.25, 0.45, 1, 12, 1, true), new T.MeshBasicMaterial({ color: letal ? 0xff6a5a : 0xffffff, transparent: true, opacity: 0.75, depthWrite: false }));
-        columna.position.set(pos.x, 0.5, pos.z);
-        this.scene.add(anillo, columna);
-        this.efectos.push({ m: anillo, t0: performance.now(), dur: 2200, tipo: 'anillo' });
-        this.efectos.push({ m: columna, t0: performance.now(), dur: 1300, tipo: 'columna' });
-      }
-    }
-
     // ---------------------------------------------------------------- API
     /** Limpia la escena para una simulación nueva. */
     reiniciar(sim) {
@@ -430,10 +413,10 @@
         this._quitar(o.guia);
         this._quitar(o.pipMesh);
       }
-      for (const e of this.efectos) this._quitar(e.m);
+      this.efectos.limpiar();
       this.objetos.clear();
       this.objInterceptores.clear();
-      this.efectos = [];
+
       this.seleccion = null;
       this._anillos(sim);
       this.ultimoTiempoSombra = NaN;
@@ -444,7 +427,7 @@
 
     mostrarTablero(activo) {
       this.tableroActivo = activo;
-      const cercana = ['orbital','cubierta','libre'].includes(this.modo);
+      const cercana = ['orbital','cubierta','libre','puente'].includes(this.modo);
       this.grupoBuque.visible = activo && !cercana;
       this.cont.classList.toggle('sin-tablero', !this.grupoBuque.visible);
       this.cont.classList.toggle('vista-cercana', cercana);
@@ -457,7 +440,24 @@
     camara(modo, inmediata = false) {
       const anterior = this.camera.position.clone();
       const miraAnterior = this.controles.target.clone();
+      const desdePuente = this.modo === 'puente';
+      const fundir = modo === 'puente' || desdePuente;
+      if (fundir && !inmediata && !this.reducirMovimiento.matches && this.sim && !this._oculta()) {
+        this._fundirVista();
+      }
       this.modo = modo;
+      this.controles.enabled = modo !== 'puente';
+      this.cont.classList.toggle('en-puente', modo === 'puente');
+      this.giro = this.inclinacion = 0;
+      if (modo === 'puente') {
+        // El controlador común actualiza su catálogo de nombres después de camara().
+        queueMicrotask(() => {
+          if (this.modo !== 'puente') return;
+          const visor = this.cont.closest('.visor');
+          visor.querySelector('[data-vista]').textContent = 'Puente de mando';
+          visor.querySelector('[data-escala]').hidden = true;
+        });
+      }
       const t = this.controles.target;
       const c = ((this.sim ? this.sim.P.sector_centro : 90) * D2R);
       const base = this.grupoBuque.position;
@@ -465,7 +465,9 @@
       const lado = new T.Vector3(Math.cos(c), 0, Math.sin(c)); // perpendicular, a la derecha del ataque
       const rumbo = -(this.sim ? this.sim.P.rumbo_buque : 0) * D2R;
       const vertical = new T.Vector3(0, 1, 0);
-      if (modo === 'orbital' || modo === 'cubierta' || modo === 'libre') {
+      if (modo === 'puente') {
+        this._situarPuente();
+      } else if (modo === 'orbital' || modo === 'cubierta' || modo === 'libre') {
         const cubierta = modo === 'cubierta';
         t.copy(base).add(
           new T.Vector3(0, cubierta ? 0.012 : 0.016, cubierta ? -0.063 : 0.006).applyAxisAngle(
@@ -493,22 +495,68 @@
         this.camera.position.copy(t).addScaledVector(dir, -24).addScaledVector(lado, 22).add(new T.Vector3(0, 19, 0));
       }
       this.mostrarTablero(this.tableroActivo);
-      this.etBuque.visible = !['orbital','cubierta','libre'].includes(modo);
+      this.etBuque.visible = !['orbital','cubierta','libre','puente'].includes(modo);
       this.transicion = null;
-      if (!inmediata && !this.reducirMovimiento.matches) {
-        this.reloj = performance.now();
-        this.transicion = {pos: this.camera.position.clone(), mira: t.clone()};
+      if (!fundir && !inmediata && !this.reducirMovimiento.matches) {
+        const inicio = new T.Spherical().setFromVector3(anterior.clone().sub(miraAnterior));
+        const fin = new T.Spherical().setFromVector3(this.camera.position.clone().sub(t));
+        const giro = fin.theta - inicio.theta;
+        fin.theta = inicio.theta + Math.atan2(Math.sin(giro), Math.cos(giro));
+        this.transicion = {pos:this.camera.position.clone(), mira:t.clone(), origen:miraAnterior, inicio, fin, t0:performance.now()};
         this.camera.position.copy(anterior);
         t.copy(miraAnterior);
       }
+      this.puente.grupo.visible = modo === 'puente';
+      for (const m of this.ventanas) m.visible = modo !== 'puente';
+      this.camera.fov = modo === 'puente' ? 59 : 39;
+      this.camera.updateProjectionMatrix();
       this.camera.lookAt(t);
-      this.controles.update();
+      if (this.controles.enabled) this.controles.update();
+      this.necesitaDibujo = true;
+    }
+
+    _fundirVista() {
+      // Copiar el último cuadro en el mismo ciclo de dibujo permite fundir las
+      // dos cámaras sin conservar el búfer WebGL ni atravesar la superestructura.
+      this.fundido?.remove();
+      const anterior = document.createElement('canvas');
+      const lienzo = this.renderer.domElement;
+      anterior.width = lienzo.width;
+      anterior.height = lienzo.height;
+      anterior.className = 'fundido-puente';
+      this.necesitaDibujo = true;
+      this.render();
+      anterior.getContext('2d').drawImage(lienzo, 0, 0);
+      this.cont.appendChild(anterior);
+      this.fundido = anterior;
+      const animacion = anterior.animate([{opacity:1}, {opacity:0}], {duration:420, easing:'ease-in-out'});
+      animacion.onfinish = () => {
+        anterior.remove();
+        if (this.fundido === anterior) this.fundido = null;
+      };
+    }
+
+    _situarPuente() {
+      const cabina = this.puente.grupo;
+      cabina.rotation.y = this.buque.rotation.y;
+      cabina.position.copy(this.ojoPuente).applyQuaternion(this.buque.quaternion).add(this.buque.position);
+      this.camera.position.copy(cabina.position);
+      const vista = this.tmp.set(Math.sin(this.giro)*Math.cos(this.inclinacion-.105),
+        Math.sin(this.inclinacion-.105),-Math.cos(this.giro)*Math.cos(this.inclinacion-.105));
+      this.controles.target.copy(vista.applyQuaternion(cabina.quaternion)).multiplyScalar(.03).add(cabina.position);
+      this.camera.lookAt(this.controles.target);
     }
 
     /** Actualiza los objetos 3D con el estado actual del motor. */
     sincronizar(sim, seleccion, forzar) {
       this.sim = sim;
       this.seleccion = seleccion;
+      this.efectos.registrarViento(sim);
+      if (!forzar && (this._oculta() || !this.cont.clientWidth || !this.cont.clientHeight)) {
+        this.sincronizacionPendiente = true;
+        return;
+      }
+      this.sincronizacionPendiente = false;
       const pb = sim.posBuque(sim.t);
       const pbE = aEscena(pb[0], pb[1], 0);
       // El buque y su grupo; la cámara acompaña al buque salvo en modo seguir
@@ -525,6 +573,7 @@
         if (this.transicion) {
           this.transicion.pos.add(delta);
           this.transicion.mira.add(delta);
+          this.transicion.origen.add(delta);
         }
         this.controles.target.add(delta);
         this.camera.position.add(delta);
@@ -538,13 +587,13 @@
         if (o.estado !== a.estado || o.clasif !== a.clasif) {
           if (o.estado !== a.estado) {
             if (a.estado === 'NEU') {
-              const pNeu = aEscena(a.s[0], a.s[1], a.s[2]);
-              this._efecto('neutralizada', pNeu);
+              const pNeu = aEscena(...a.pInterceptacion);
+              this.efectos.agregar('aire', pNeu, a.tFin, a.id);
               o.marcadores.push(this._marcador(pNeu, 0x1e7f4f, 'neu'));
             }
             if (a.estado === 'IMP' && a.impacto) {
-              const pImp = aEscena(a.impacto[0], a.impacto[1], 0);
-              this._efecto('impacto', pImp, a.impactoLetal);
+              const pImp = aEscena(...a.impacto);
+              this.efectos.agregar(a.impactoLetal ? 'casco' : 'mar', pImp, a.tFin, a.id);
               o.marcadores.push(this._marcador(pImp, a.impactoLetal ? 0xc8102e : 0x9aa8b1, 'imp'));
             }
           }
@@ -564,8 +613,9 @@
         while (o.nFallos < a.fallosPuntos.length) {
           const fp = a.fallosPuntos[o.nFallos++];
           const pFal = aEscena(fp.p[0], fp.p[1], fp.p[2]);
-          this._efecto('fallo', pFal);
-          o.marcadores.push(this._marcador(pFal, 0xe65100, 'fallo'));
+          const marcaFallo = this._marcador(pFal, 0xe65100, 'fallo');
+          marcaFallo.userData.tFallo = fp.t;
+          o.marcadores.push(marcaFallo);
         }
         const vivo = a.vuelo;
         o.grupo.visible = vivo;
@@ -682,21 +732,35 @@
 
     /** Dibuja un cuadro. Escala los objetos según la distancia a la cámara. */
     render() {
+      if (!this.sim || this._oculta() || !this.cont.clientWidth || !this.cont.clientHeight) return;
+      if (this.sincronizacionPendiente) this.sincronizar(this.sim,this.seleccion);
       const ahora = performance.now();
       if (this.transicion) {
-        const f = 1 - Math.exp(-Math.max(0, ahora - this.reloj) / 95);
-        this.camera.position.lerp(this.transicion.pos, f);
-        this.controles.target.lerp(this.transicion.mira, f);
-        if (this.camera.position.distanceTo(this.transicion.pos) < .00002) this.transicion = null;
+        const tr = this.transicion, u = Math.min(1,(ahora-tr.t0)/830);
+        const f = u*u*(3-2*u), a = tr.inicio, b = tr.fin;
+        this.controles.target.lerpVectors(tr.origen,tr.mira,f);
+        this.camera.position.setFromSphericalCoords(Math.exp(Math.log(a.radius)*(1-f)+Math.log(b.radius)*f),
+          a.phi+(b.phi-a.phi)*f,a.theta+(b.theta-a.theta)*f).add(this.controles.target);
+        this.necesitaDibujo = true;
+        if (u===1) this.transicion=null;
       }
-      this.controles.update();
-      if (!this.necesitaDibujo && !this.transicion && !this.efectos.length) return;
+      if (this.controles.enabled) this.controles.update();
+      if (!this.necesitaDibujo && !this.transicion) {
+        this._contarFPS(ahora,false);
+        return;
+      }
       this.necesitaDibujo = false;
+      if (this.modo === 'puente') {
+        this._situarPuente();
+        this.puente.actualizar(this.sim);
+      }
+      this.camera.updateMatrixWorld();
       const cam = this.camera.position;
       const esc = (obj, k) => obj.scale.setScalar(Math.max(1e-4, cam.distanceTo(obj.position) * k));
       const escala = Math.max(1, cam.distanceTo(this.buque.position) * .20);
       this.buque.scale.setScalar(escala);
-      this.ambiente.actualizar(this.sim, this.camera, escala);
+      this.efectos.dibujar(this.sim,this.camera);
+      this.ambiente.actualizar(this.sim, this.camera, escala, this.efectos.luz);
       this.sol.target.position.copy(this.buque.position);
       this.sol.position.copy(this.buque.position).addScaledVector(this.ambiente.direccion, .3);
       if (this.ultimoTiempoSombra !== this.sim.t || this.ultimaEscala !== escala) {
@@ -709,50 +773,59 @@
         o.et.visible = o.tallo.visible = o.grupo.visible && this.fichasActivas;
         if (o.grupo.visible) esc(o.grupo, o.a === this.seleccion ? 0.024 : 0.018);
         if (o.marca.visible) esc(o.marca, 0.012);
-        for (const m of o.marcadores) esc(m, 0.01);
+        for (const m of o.marcadores) {
+          const edad = this.sim.t - m.userData.tFallo;
+          const pulso = edad >= 0 && edad < 1.2 ? Math.sin(Math.PI * edad / 1.2) : 0;
+          esc(m, 0.01 + .045 * pulso);
+        }
       }
       for (const o of this.objInterceptores.values()) {
         esc(o.malla, 0.016);
         esc(o.pipMesh, 0.01);
-      }
-      // Efectos
-      for (let i = this.efectos.length - 1; i >= 0; i--) {
-        const e = this.efectos[i];
-        const f = (ahora - e.t0) / e.dur;
-        if (f >= 1) {
-          this._quitar(e.m);
-          this.efectos.splice(i, 1);
-          continue;
-        }
-        const d = cam.distanceTo(e.m.position);
-        if (e.tipo === 'neutralizada') {
-          e.m.scale.setScalar(d * (0.01 + 0.05 * f));
-          e.m.material.opacity = 0.7 * (1 - f);
-        } else if (e.tipo === 'anillo') {
-          e.m.scale.setScalar(d * (0.01 + 0.06 * f));
-          e.m.material.opacity = 0.9 * (1 - f);
-        } else {
-          const s = d * 0.02;
-          e.m.scale.set(s, s * 4 * Math.sin(Math.PI * Math.min(1, f * 1.2)), s);
-          e.m.position.y = e.m.scale.y / 2;
-          e.m.material.opacity = 0.75 * (1 - f);
-        }
       }
       this.ambiente.reflejar(this.renderer, this.camera, this.buque);
       if (this.filtro) this.filtro.dibujar(this.scene, this.camera);
       else this.renderer.render(this.scene, this.camera);
       this.capa.render(this.scene, this.camera);
       this._distribuirFichas();
-      this.reloj = ahora;
+      this._contarFPS(ahora,true);
+    }
+
+    _oculta() {
+      return document.hidden || !this.enPantalla;
+    }
+
+    _contarFPS(ahora, dibujo) {
+      if (!this.verFPS) return;
+      if (!this.inicioFPS) { this.inicioFPS = ahora; this.cuadrosFPS = 0; }
+      if (dibujo) this.cuadrosFPS++;
+      const intervalo = ahora - this.inicioFPS;
+      if (intervalo < 1000) return;
+      this.lecturaFPS.textContent = Math.round(this.cuadrosFPS * 1000 / intervalo) + ' FPS';
+      this.inicioFPS = ahora;
+      this.cuadrosFPS = 0;
     }
 
     // Distribución en píxeles. Cada ficha conserva su anclaje al objeto 3D.
     _distribuirFichas() {
-      if (!this.fichasActivas || !this.objetos.size) return;
+      if (!this.grupoBuque.visible && !this.rosa.visible && !this.etBuque.visible &&
+          (!this.fichasActivas || !this.objetos.size)) return;
       const ancho = this.cont.clientWidth, alto = this.cont.clientHeight;
+      const origen = this.cont.getBoundingClientRect();
       const bandas = [];
+      for (const control of this.obstaculos) {
+        const r = control.getBoundingClientRect();
+        if (r.width && r.height) bandas.push({izquierda:r.left-origen.left, derecha:r.right-origen.left,
+          arriba:r.top-origen.top, abajo:r.bottom-origen.top});
+      }
       const cambios = [];
-      for (const { et } of this.objetos.values()) {
+      const orden = Array.from(this.objetos.values()).sort((a,b) => Number(b.a===this.seleccion)-Number(a.a===this.seleccion));
+      const etiquetas = orden.map(o => o.et);
+      for (const grupo of [this.rosa, this.grupoBuque]) {
+        grupo.traverseVisible(o => { if (o.isCSS2DObject) etiquetas.push(o); });
+      }
+      if (this.etBuque.visible) etiquetas.push(this.etBuque);
+      for (const et of etiquetas) {
         if (!et.visible) continue;
         const p = et.getWorldPosition(this.tmp).project(this.camera);
         const el = et.element;
@@ -767,8 +840,10 @@
         const opciones = [T.MathUtils.clamp(y, 2, alto - h - 2)];
         for (const b of ocupadas) opciones.push(b.arriba - h - 3, b.abajo + 3);
         opciones.sort((a,b) => Math.abs(a-y) - Math.abs(b-y));
+        const desplazamiento = el.classList.contains('et-amenaza') ? Math.max(65,alto*.22) : 12;
         const arriba = opciones.find(t => t >= 2 && t+h <= alto-2 &&
-          ocupadas.every(b => t+h <= b.arriba-3 || t >= b.abajo+3)) ?? opciones[0];
+          ocupadas.every(b => t+h <= b.arriba-3 || t >= b.abajo+3) && Math.abs(t-y)<desplazamiento);
+        if (arriba === undefined) { cambios.push([el,null,null]); continue; }
         bandas.push({ izquierda, derecha: izquierda+w, arriba, abajo: arriba+h });
         cambios.push([el, Math.round(izquierda-x), Math.round(arriba-y)]);
       }
@@ -783,7 +858,8 @@
 
     ajustar() {
       this.necesitaDibujo = true;
-      const w = Math.max(10, this.cont.clientWidth);
+      if (!this.cont.clientWidth || !this.cont.clientHeight) return;
+      const w = this.cont.clientWidth;
       const h = Math.max(10, this.cont.clientHeight);
       this.renderer.setSize(w, h, false);
       if (this.filtro) this.filtro.ajustar();
@@ -799,6 +875,7 @@
         if (this.transicion) {
           const {pos, mira} = this.transicion;
           pos.sub(mira).multiplyScalar(factor).add(mira);
+          this.transicion.fin.radius = pos.distanceTo(mira);
         }
       }
       this.aspectoAnterior = aspecto;
@@ -822,7 +899,33 @@
         this.controles.target.add(avance);
         this.necesitaDibujo = true;
       });
+      const visor = this.cont.closest('.visor');
+      this.obstaculos = visor.querySelectorAll('.placa-vista,.clave,.rumbo,.rotulo-buque,.fps-visor,.salir-visor,.reproduccion-visor');
+      this.lecturaFPS = visor.querySelector('[data-lectura-fps]');
+      visor.querySelector('[data-fps]').addEventListener('change', e => {
+        this.verFPS=e.target.checked;
+        this.lecturaFPS.hidden=!this.verFPS;
+        this.lecturaFPS.textContent='… FPS';
+        this.inicioFPS=0;
+      });
+      const despertar = () => {
+        this.necesitaDibujo=true;
+        this.inicioFPS=0;
+      };
+      document.addEventListener('visibilitychange',despertar);
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(([entrada])=>{
+          this.enPantalla=entrada.isIntersecting;
+          despertar();
+        }).observe(this.cont);
+      }
       let x0 = 0, y0 = 0;
+      el.addEventListener('pointermove', e => {
+        if (this.modo!=='puente' || !(e.buttons & 1)) return;
+        this.giro=T.MathUtils.clamp(this.giro-e.movementX*.002,-.55,.55);
+        this.inclinacion=T.MathUtils.clamp(this.inclinacion+e.movementY*.002,-.23,.22);
+        this.necesitaDibujo=true;
+      });
       el.addEventListener('pointerdown', (e) => { x0 = e.clientX; y0 = e.clientY; });
       el.addEventListener('pointerup', (e) => {
         if (Math.hypot(e.clientX - x0, e.clientY - y0) > 5) return;
@@ -860,5 +963,6 @@
     }
   };
 
+  document.querySelector('[data-salir-visor]')?.addEventListener('click', () => document.exitFullscreen());
   CH.Escena3D = Escena3D;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

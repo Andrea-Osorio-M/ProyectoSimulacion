@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Batalla Naval — Cúpula de Hierro Naval · Simulación por Computador</title>
     <link rel="stylesheet" href="css/estilos.css" />
+    <link rel="stylesheet" href="css/observatorio3d.css" />
+    <link rel="stylesheet" href="css/laboratorio.css" />
   </head>
   <body>
     <header class="masthead">
@@ -27,10 +29,13 @@
           <p>Simulador científico</p>
         </div>
       </div>
-      <nav class="navegacion" aria-label="Espacios de trabajo">
-        <button data-espacio="observatorio" aria-current="page">Observatorio</button>
-        <button data-espacio="experimentos">Experimentos</button>
-        <button data-espacio="bitacora">Bitácora</button>
+      <nav class="navegacion" aria-label="Vistas del laboratorio">
+        <button data-espacio="observatorio" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h18l-2.5 3.5h-13zM6 17V9h12v8M9 9V5h6v4M12 5V2"/></svg><span>Observatorio</span></button>
+        <button data-espacio="modelo"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 12h2m4 0h2M8 16h2m4 0h2"/></svg><span>Modelo matemático</span></button>
+        <button data-espacio="experimentos"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M6 16v-4m4 4V8m4 8v-6m4 6V5"/></svg><span>Experimentos</span></button>
+        <button data-espacio="validacion"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.3 2.4 2.4 4.8-5.2"/></svg><span>Validación</span></button>
+        <button data-espacio="ambiente"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9c3 0 3-3 6-3s3 3 6 3 3-3 6-3M2 15c3 0 3-3 6-3s3 3 6 3 3-3 6-3M2 21c3 0 3-3 6-3s3 3 6 3 3-3 6-3"/></svg><span>Ambiente</span></button>
+        <button data-espacio="bitacora"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4M9 10h6M9 14h6M9 18h4"/></svg><span>Bitácora</span></button>
       </nav>
       <div class="sesion">
         <span class="estado-sesion" data-estado>En pausa</span>
@@ -149,6 +154,7 @@
             <details class="clave">
               <summary>Capas y leyenda</summary>
               <div class="hud-leyenda">
+                <label class="control-capa capa-3d"><input type="checkbox" data-fps /> Mostrar FPS del visor</label>
                 <label class="control-capa"><input type="checkbox" data-instrumentos checked /> Instrumentos de navegación</label>
                 <label class="control-capa capa-3d"><input type="checkbox" data-rosa /> Escala en km y rosa de rumbos en vistas generales</label>
                 <label class="control-capa capa-3d"><input type="checkbox" data-fichas checked /> Fichas y alturas de entidades</label>
@@ -176,6 +182,9 @@
                 </ul>
               </div>
             </details>
+            <output class="fps-visor" data-lectura-fps hidden></output>
+            <button class="salir-visor" type="button" data-salir-visor>Salir de pantalla completa</button>
+            <details class="reproduccion-visor"><summary>Reproducción</summary></details>
             <div class="rotulo-buque"><span>BUQUE · MODELO CONCEPTUAL</span><strong>Fragata</strong></div>
             <div class="rumbo" role="group" aria-label="Instrumentos de navegación">
               <div class="dial" aria-hidden="true"><span>N</span><i data-aguja></i></div>
@@ -186,7 +195,7 @@
           </section>
           <div class="hud-camara" role="group" aria-label="Vistas de cámara">
             <span>Cámara</span><button data-cam="orbital" class="activo" aria-pressed="true">Orbital</button>
-            <button data-cam="cubierta">Cubierta</button><button data-cam="perspectiva">General</button>
+            <button data-cam="cubierta">Cubierta</button><button data-cam="puente" title="Puente de mando · arrastra para mirar">Puente</button><button data-cam="perspectiva">General</button>
             <button data-cam="cenital">Cenital</button><button data-cam="lateral">Lateral</button>
             <button data-cam="libre">Libre</button>
             <button data-cam="seguir" title="Seguir la entidad seleccionada">Seguimiento</button>
@@ -234,11 +243,9 @@
           <div class="selector-panel">
             <select data-panel aria-label="Sección del cuaderno">
               <option value="t-resumen">Telemetría</option>
+              <option value="t-ficha">Ficha de la corrida</option>
               <option value="t-amenazas">Entidades</option>
               <option value="t-param">Parámetros</option>
-              <option value="t-mc">Monte Carlo</option>
-              <option value="t-val">Validación</option>
-              <option value="t-bitacora">Bitácora</option>
             </select>
           </div>
         </header>
@@ -321,6 +328,7 @@
           </details>
           <button class="enlace-panel" data-entidades>Consultar entidades <span>→</span></button>
         </div>
+        <div id="t-ficha" class="hoja hoja-ficha" role="region" aria-label="Ficha de la corrida" hidden></div>
         <div id="t-amenazas" class="hoja" role="region" hidden>
           <div id="resumen-estados" class="resumen-estados"></div>
           <div id="detalle" class="ficha-amenaza"></div>
@@ -478,8 +486,19 @@
     <script src="js/texturas_marinas.js"></script>
     <script src="js/ambiente.js"></script>
     <script src="js/acabado_marino.js"></script>
+    <script src="js/efectos_marinos.js"></script>
+    <script src="js/puente_mando.js"></script>
     <script src="js/escena3d.js"></script>
     <script src="js/graficos.js"></script>
+    <script src="js/datos_laboratorio.js"></script>
+    <script src="js/lab/nucleo.js"></script>
+    <script src="js/lab/graficas.js"></script>
+    <script src="js/lab/vista_modelo.js"></script>
+    <script src="js/lab/vista_experimentos.js"></script>
+    <script src="js/lab/vista_validacion.js"></script>
+    <script src="js/lab/vista_ambiente.js"></script>
+    <script src="js/lab/vista_bitacora.js"></script>
     <script src="js/interfaz.js"></script>
+    <script src="js/lab/navegacion.js"></script>
   </body>
 </html>

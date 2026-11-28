@@ -84,6 +84,8 @@
   // -------------------------------------------------------------- simulación
   function nuevaSimulacion() {
     sim = new CH.Simulacion(params, { registrar: true });
+    CH.simActiva = sim; // lectura para las vistas del laboratorio (no modifican el motor)
+    CH.paramsActivos = params;
     tiempoVista = NaN;
     ultimoMapa = -Infinity;
     pendiente = 0;
@@ -97,6 +99,7 @@
     }
     pausar();
     pintarTodo();
+    document.dispatchEvent(new CustomEvent('ch:nueva-simulacion'));
   }
   function reproducir() {
     if (sim.fin) nuevaSimulacion();
@@ -210,7 +213,7 @@
       pintarTablaAmenazas();
       pintarDetalle();
     }
-    if (cuaderno.value === 't-bitacora') pintarBitacora();
+    if (document.body.dataset.vistaActiva === 'bitacora') pintarBitacora();
   }
 
   function pintarResumenEstados() {
@@ -403,6 +406,7 @@
     if (!niveles.length) return;
     const btn = $('#b-mc');
     btn.disabled = true;
+    const t0 = performance.now();
     const trabajos = [];
     for (const Na of niveles) for (let i = 0; i < N; i++) {
       trabajos.push(() => ({ Na, i, r: new CH.Simulacion(Object.assign({}, params, { N_a: Na, semilla: base + i, modo: 'estocastico' })).correr() }));
@@ -423,6 +427,7 @@
     $('#mc-tabla').hidden = false;
     $('#b-mc-csv').disabled = false;
     btn.disabled = false;
+    document.dispatchEvent(new CustomEvent('ch:experimento', { detail: { tipo: 'montecarlo', fecha: new Date(), ms: performance.now() - t0, N, niveles, base, corridas: trabajos.length, params: Object.assign({}, params), filas } }));
   }
   function csvMC() {
     if (!ultimoMC) return;
@@ -440,6 +445,7 @@
     const base = Math.round(Number($('#mc-semilla').value)) >>> 0;
     if (!valores.length || !niveles.length) return;
     $('#b-sen').disabled = true;
+    const t0 = performance.now();
     const trabajos = [];
     for (const Na of niveles) for (const v of valores) for (let i = 0; i < N; i++) {
       trabajos.push(() => ({ Na, v, r: new CH.Simulacion(Object.assign({}, params, { [k]: v, N_a: Na, semilla: base + i, modo: 'estocastico' })).correr() }));
@@ -452,6 +458,7 @@
     }
     CH.graficos.sensibilidad($('#sen-grafico'), filas, `${META[k].n} (${META[k].s})`, META[k].u);
     $('#b-sen').disabled = false;
+    document.dispatchEvent(new CustomEvent('ch:experimento', { detail: { tipo: 'sensibilidad', fecha: new Date(), ms: performance.now() - t0, N, niveles, valores, parametro: k, base, corridas: trabajos.length, params: Object.assign({}, params), filas } }));
   }
 
   function correrValidacion() {
@@ -559,20 +566,15 @@
     });
 
     function mostrarPanel(id) {
+      if (CH.lab && CH.lab.navegar && document.body.dataset.vistaActiva !== 'observatorio') CH.lab.navegar('observatorio');
       cuaderno.value = id;
       pintarPanel();
-      const espacio = id === 't-mc' || id === 't-val' ? 'experimentos' : id === 't-bitacora' ? 'bitacora' : 'observatorio';
-      $$('.hoja').forEach(h => { h.hidden = h.id !== id; });
-      $('.principal').classList.toggle('analisis', id !== 't-resumen');
-      $$('[data-espacio]').forEach(b => {
-        if (b.dataset.espacio === espacio) b.setAttribute('aria-current', 'page');
-        else b.removeAttribute('aria-current');
-      });
+      $$('.panel .hoja').forEach(h => { h.hidden = h.id !== id; });
+      $('.principal').classList.toggle('analisis', id !== 't-resumen' && id !== 't-ficha');
+      if (id === 't-ficha' && CH.lab && CH.lab.bitacora) CH.lab.bitacora.pintarFicha();
       if (window.innerWidth <= 900 && id !== 't-resumen') $('.panel').scrollIntoView();
     }
     cuaderno.addEventListener('change', () => mostrarPanel(cuaderno.value));
-    $$('[data-espacio]').forEach(b => b.addEventListener('click', () =>
-      mostrarPanel({observatorio:'t-resumen', experimentos:'t-mc', bitacora:'t-bitacora'}[b.dataset.espacio])));
     $('[data-entidades]').addEventListener('click', () => mostrarPanel('t-amenazas'));
     const dialogo = $('.configuracion');
     $('[data-abrir]').addEventListener('click', () => dialogo.showModal());

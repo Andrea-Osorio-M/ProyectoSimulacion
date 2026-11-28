@@ -227,3 +227,46 @@ Playwright abrió `index.html` por `file://` en Chrome for Testing 158.0.8127.88
 
 El casco representa una fragata conceptual. Las luces de navegación y de cubierta son emisivas. El cielo es una fotografía fija y las nubes carecen de volumen navegable. El color de la columna de agua se aproxima ópticamente. El motor carece de batimetría. El oleaje superficial, la espuma y el espejo planar se utilizan exclusivamente para dibujo. La arfada y la traslación del buque proceden directamente del motor. El perfil bajo utiliza la reflexión del cielo y el sombreado de contacto para ahorrar el paso de espejo del casco.
 
+## Ronda 3
+
+**Puente** sitúa el ojo a la altura de los cristales de la fragata, mirando a proa. Arrastrar dentro del visor permite mirar a ambos lados y hacia las consolas. Volver a pulsar el botón centra la mirada. La carta polar, orientada al norte y con radio de 40 km, representa el buque y las amenazas en vuelo dentro del encuadre. Las pantallas muestran rumbo, velocidad en nudos, viento instantáneo, altura significativa y periodo de ola, tiempo simulado e interceptores disponibles. El interior acompaña la posición, el rumbo y la arfada del motor.
+
+### Evidencias
+
+| Vista | 1920 × 1080 | 1366 × 768 |
+|---|---|---|
+| Puente en la demo | [Puente y consolas](docs/evidencias_interfaz/ronda3-puente-1920x1080.png) | [Puente y consolas](docs/evidencias_interfaz/ronda3-puente-1366x768.png) |
+| Fragata y superficie del mar | [Vista orbital](docs/evidencias_interfaz/ronda3-exterior-1920x1080.png) | |
+| Interceptación en altura | [Destello, fuego y humo](docs/evidencias_interfaz/ronda3-interceptacion-1920x1080.png) | |
+| Impacto inocuo en el mar | [Columna de agua y onda superficial](docs/evidencias_interfaz/ronda3-salpicadura-1920x1080.png) | |
+| Impacto letal | [Luz sobre el casco y el agua](docs/evidencias_interfaz/ronda3-casco-1920x1080.png) | [Primer instante](docs/evidencias_interfaz/ronda3-casco-1366x768.png) · [Humo posterior](docs/evidencias_interfaz/ronda3-humo-1366x768.png) |
+
+Las capturas de la demo usan **semilla 20261120, diez amenazas y reproducción ×10**. El motor registró la primera interceptación a los 66,54 s y el primer impacto inocuo a los 83,92 s. La demo terminó con ocho neutralizaciones, dos impactos inocuos y supervivencia del buque. Para fotografiar la tercera clase de efecto se usó la misma configuración con **semilla 20261136**. El impacto letal ocurrió a los 93,24 s. En esa corrida el motor sitúa el contacto en el agua cerca de la proa, dentro de su radio de letalidad. Las cámaras de detalle se encuadraron alrededor de las coordenadas registradas.
+
+### Representación y controles
+
+- Los efectos se anclan en `pInterceptacion` o `impacto`, con edad `sim.t - tFin`. Dos lotes de partículas reutilizan los búferes de GPU. El atlas procedural aporta relieve al humo, al fuego y al agua pulverizada. El fuego combina color de base y emisión aditiva. El humo se enfría y deriva según la integral visual de las muestras de `sim.viento`, incluidas sus ráfagas. El impacto letal activa una luz puntual en los materiales del buque y un reflejo en el sombreador del agua. La escala aparente a distancia y las duraciones son recursos de dibujo.
+- El mar mezcla normales rotadas con variaciones locales de fase y pierde detalle según la huella del píxel. La bruma toma el color del cielo en la misma dirección de observación. En el casco aumentó la separación tonal entre la pintura, las juntas, la banda húmeda, los cristales y el pavimento.
+- Las cámaras exteriores interpolan orientación, distancia y centro de observación. Al entrar o salir del puente, un fundido entre fotogramas evita pasar visualmente por el techo. Las transiciones respetan la preferencia de movimiento reducido. Las fichas dan prioridad a la selección y ocultan las etiquetas sin espacio disponible.
+- La opción **Mostrar FPS del visor** está en **Capas y leyenda** y arranca apagada. Cuenta cuadros 3D dibujados. En pausa puede marcar cero. En pantalla completa el lienzo ocupa toda la ventana. **Reproducción** da acceso a los controles originales y **Salir de pantalla completa** recupera el cuaderno.
+- Los módulos nuevos son `js/puente_mando.js`, `js/efectos_marinos.js` y `css/observatorio3d.css`. La geometría, los instrumentos y el atlas se generan localmente. Las texturas y licencias externas proceden de la ronda 2. Los ocho PNG de evidencia suman 7,32 MB.
+
+### Verificación
+
+Playwright abrió el worktree por `file://` en Chrome for Testing 158.0.8127.88. La apertura local produjo cero solicitudes HTTP o HTTPS. También se comprobó el puente por HTTP local. La consola quedó sin errores y WebGL devolvió `gl.getError() = 0`, incluidos los cuatro perfiles con una interceptación visible. Después de pausar y forzar otro dibujo, ambos fotogramas del visor coincidieron píxel por píxel. El respaldo Canvas 2D reprodujo la simulación con WebGL desactivado.
+
+Los FPS se midieron contando los dibujos de la cámara principal durante cinco segundos por perfil, con la cámara orbital, reproducción ×10, ventana de 1920 × 1080, DPR 1 y una NVIDIA GeForce RTX 5070 Laptop mediante ANGLE Direct3D 11.
+
+| Perfil | Resolución de dibujo | Cuadros | FPS medios |
+|---|---:|---:|---:|
+| Bajo | 1012 × 540 | 298 | 59,6 |
+| Medio | 1350 × 720 | 300 | 60,0 |
+| Alto | 1350 × 720 | 300 | 59,9 |
+| Ultra | 1350 × 720 | 300 | 59,9 |
+
+Con el visor oculto dentro de la aplicación, el tiempo avanzó de 12,08 s a 77,90 s y el contador interno de cuadros WebGL permaneció en 4226. El dibujo se reanudó al volver. También se comprobó la suspensión fuera de pantalla con dimensiones positivas. La demo completada a ×50 coincidió evento por evento y en su resultado final con una ejecución directa del motor. En General, Cenital, Lateral y Seguimiento se midieron entre 19 y 27 etiquetas visibles sin cruces entre sus cajas. En pantalla completa se comprobó un lienzo de 1920 × 1080 y se probó iniciar y pausar desde los controles de reproducción.
+
+`node tools/verificar.js` devolvió **VERIFICACION INTEGRAL OK**. Verificó 88 parámetros, Monte Carlo N = 1000 con 96,2 %, 91,1 % y 21,3 % para Nₐ = 5, 10 y 20, órdenes RK4 = 4,001 y Euler = 1,002, y 50 IDs con cero faltantes. Los 60 IDs estáticos siguen siendo únicos. Los archivos científicos protegidos coinciden con la revisión de partida `ccc21cd`.
+
+**Integración con las seis vistas.** Ocultar el Observatorio mediante el diseño normal de la página activa su suspensión automática. En una pestaña del navegador en segundo plano, el controlador preexistente condiciona el avance científico a `!document.hidden` en `js/interfaz.js:126` y programa el siguiente paso con `requestAnimationFrame` en la línea 141. Si se requiere avance científico continuo con la pestaña oculta, el orquestador debe resolver esa política de reloj en el controlador común.
+

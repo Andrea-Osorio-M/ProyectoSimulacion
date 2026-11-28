@@ -89,6 +89,8 @@
       tam: { value: 1 },
       marcha: { value: 0 },
       detalle: { value: 1 },
+      foco: { value: new T.Vector3() },
+      intensidadFoco: { value: 0 },
     };
     const domo = new T.Mesh(
       new T.SphereGeometry(900, 40, 16),
@@ -120,9 +122,13 @@
         vec2 k2=numeroOnda*1.83*(mat2(.83,.557,-.557,.83)*viento);
         vec2 k3=numeroOnda*3.61*(mat2(.65,-.76,.76,.65)*viento);
         vec3 a=vec3(dot(k1,m)-fase,dot(k2,m)-1.35*fase+1.6,dot(k3,m)-1.9*fase+.7);
+        // Paquetes de oleaje: la fase varía suavemente en dirección transversal.
+        vec3 u=vec3(dot(k2,m)*.089,dot(k3,m)*.068,dot(k1,m)*.21);
+        a+=vec3(1.7,1.4,1.25)*sin(u);
+        vec3 du=vec3(.1513,.0952,.2625)*cos(u);
         vec3 pesos=amplitud*vec3(.64,.24,.12);
         vec3 c=cos(a)*pesos;
-        return vec3(dot(sin(a),pesos),k1*c.x+k2*c.y+k3*c.z);
+        return vec3(dot(sin(a),pesos),(k1+du.x*k2)*c.x+(k2+du.y*k3)*c.y+(k3+du.z*k1)*c.z);
       }`;
     const agua = new T.Mesh(
       mallas.medio,
@@ -152,6 +158,8 @@
         uniform sampler2D reflejoCasco;
         uniform mat4 matrizEspejo;
         uniform bool espejoActivo;
+        uniform vec3 foco;
+        uniform float intensidadFoco;
         void main(){
           #include <logdepthbuf_fragment>
           vec2 m=mundo.xz*1000., lado=vec2(-viento.y,viento.x);
@@ -159,11 +167,12 @@
           vec3 ola=oleaje(m);
           vec2 p=q/24.;
           vec2 mov=vec2(fase*.014,fase*.005);
-          p+=.32*vec2(noise2(q*.043-mov),noise2(q*.035+5.+mov));
+          vec2 paquetes=vec2(noise2(q*.009+mov*.23),noise2(q*.013+19.-mov*.17));
+          p+=1.9*paquetes+.38*vec2(noise2(q*.043-mov),noise2(q*.035+5.+mov));
           vec3 onda=texture2D(olas,p-mov).rgb-.5;
           mat2 rot=mat2(.8,.6,-.6,.8);
           vec2 s=onda.xy*.79+ (texture2D(olas,rot*p*2.37+mov).rg-.5)*rot*.49;
-          if(detalle>.5) s+=(texture2D(olas,p*7.83-mov*1.6).rg-.5)*.27;
+          if(detalle>.5) s+=(texture2D(olas,(p*rot)*7.83-mov*1.6+paquetes).rg-.5)*rot*(.17+.22*paquetes.x);
           float huella=max(fwidth(q.x),fwidth(q.y));
           float resolucion=1.-smoothstep(.6,5.,huella);
           // A grandes distancias el píxel integra muchas facetas de agua.
@@ -204,6 +213,13 @@
           float nh=max(0.,dot(n,mitad));
           float brillo=(pow(nh,920.)*1.14+pow(nh,105.)*.11)*(1.-smoothstep(.34,3.6,huella));
           color+=vec3(1.,.69,.34)*brillo*smoothstep(.0,.08,luz.y);
+          if(intensidadFoco>.0){
+            vec3 alFoco=foco-mundo;
+            float dist2=max(.000035,dot(alFoco,alFoco));
+            vec3 l=normalize(alFoco);
+            float destello=pow(max(0.,dot(n,normalize(l+v))),42.)+.045*max(0.,dot(n,l));
+            color+=vec3(1.,.35,.065)*intensidadFoco*destello/dist2;
+          }
           // La estela se extiende con la distancia que ya recorrió el buque.
           float cola=max(0.,-a-62.), anchura=8.+cola*.14;
           float remolino=noise2(vec2(cola*.093+fase*.12,b*.12))-.5;
@@ -221,12 +237,12 @@
           float filamentos=1.-smoothstep(.018,.14,abs(noise2(turbulencia*.58)-.53));
           float espuma=clamp((rotor+arco*velocidad*smoothstep(0.,5.,marcha)+lavado*.65)*
             (.12+.63*smoothstep(.3,.7,grano)+.26*filamentos),0.,.89);
-          float rompiente=smoothstep(.65,.97,cresta)*smoothstep(.52,.76,onda.r)*smoothstep(.7,2.2,amplitud);
+          float rompiente=smoothstep(.61,.96,cresta)*smoothstep(.52,.76,grano)*smoothstep(.45,1.65,amplitud)*resolucion;
           color=mix(color,vec3(.16,.36,.39),clamp(rotor*.42,0.,.6));
           color=mix(color,vec3(.66,.75,.73),max(espuma,rompiente*.56));
           float rasante=1.-smoothstep(.025,.19,v.y);
-          float bruma=(1.-exp(-length(cameraPosition-mundo)*.075))*rasante;
-          color=mix(color,cielo(normalize(vec3(-v.x,.0001,-v.z))),bruma);
+          float bruma=(1.-exp(-length(cameraPosition-mundo)*.108))*rasante;
+          color=mix(color,cielo(normalize(vec3(-v.x,.004,-v.z))),bruma);
           gl_FragColor=vec4(color,1.);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
@@ -295,12 +311,14 @@
         renderer.setClearColor(fondo, alfa);
         scene.background = fondoEscena;
       },
-      actualizar(sim, cam, escala) {
+      actualizar(sim, cam, escala, foco) {
         domo.position.copy(cam.position);
         if (!sim) return;
         const u = uniformes,
           dir = (sim.vientoDir * Math.PI) / 180;
         const rumbo = (sim.P.rumbo_buque * Math.PI) / 180;
+        u.intensidadFoco.value = foco.intensity;
+        u.foco.value.copy(foco.position);
         u.fase.value = (2 * Math.PI * sim.t) / Math.max(0.1, sim.P.T_ola);
         u.amplitud.value = sim.Hs * 0.5;
         u.numeroOnda.value = (2 * Math.PI) / Math.max(2, 1.56 * sim.P.T_ola ** 2);

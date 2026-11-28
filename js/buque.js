@@ -8,12 +8,12 @@
     modelo.scale.setScalar(0.001);
     grupo.add(modelo);
     const acabados = {
-      casco: [0x84939a, 0.49, 0.31],
-      acero: [0xa6b0b2, 0.59, 0.22],
+      casco: [0x788992, 0.45, 0.34],
+      acero: [0xb2b9ba, 0.56, 0.24],
       claro: [0xc6cdcb, 0.48, 0.22],
       sombra: [0x5a6972, 0.72, 0.17],
-      cubierta: [0x536063, 0.87, 0.08],
-      pista: [0x404c51, 0.93, 0.045],
+      cubierta: [0x485454, 0.85, 0.09],
+      pista: [0x343e43, 0.91, 0.055],
       baliza: [0xc5a35f, 0.85, 0.04],
       oscuro: [0x26343b, 0.64, 0.17],
       negro: [0x17242a, 0.76, 0.09],
@@ -160,7 +160,10 @@
     bloque(8.4, 7.9, 6.1, 11.5, -32, 42, 1, 'acero');
     bloque(7.5, 6, 11.5, 15, -30, 8, 1.7, 'acero');
     bloque(7.6, 8.1, 15, 17.1, -29, -12, -0.45, 'sombra');
-    bloque(8.1, 7.9, 17.1, 19, -29.5, -11.5, 0.35, 'cristal');
+    const ventanas = [];
+    acabados.vidrioPuente = acabados.cristal;
+    acabados.marcoPuente = acabados.acero;
+    bloque(8.1, 7.9, 17.1, 19, -29.5, -11.5, 0.35, 'vidrioPuente');
     bloque(8.15, 7.95, 19, 19.55, -29.6, -11.4, 0.15, 'claro');
     for (const s of [-1, 1]) {
       caja(s * 8.18, 16.42, -18, 2.4, 0.32, 7, 'sombra');
@@ -170,7 +173,7 @@
       caja(s * 9.25, 16.68, -21.12, 0.46, 0.43, 0.7, s < 0 ? 'babor' : 'estribor');
     }
     for (let x = -6; x <= 6; x += 1.5) {
-      caja(x, 18.02, -29.28, 0.19, 1.9, 0.6, 'acero');
+      caja(x, 18.02, -29.28, 0.19, 1.9, 0.6, 'marcoPuente');
       caja(x, 18.02, -11.65, 0.19, 1.9, 0.6, 'acero');
     }
     for (const s of [-1, 1]) {
@@ -426,7 +429,7 @@
       geo.setAttribute('normal', new T.Float32BufferAttribute(lote.normal, 3));
       const [color, roughness, metalness] = acabados[nombre];
       const mat = new T.MeshStandardMaterial({ color, roughness, metalness, side: T.DoubleSide });
-      mat.envMapIntensity = nombre === 'cristal' ? 0.85 : 0.32;
+      mat.envMapIntensity = ['cristal','vidrioPuente'].includes(nombre) ? 1.15 : 0.36;
       if (nombre === 'casco' || nombre === 'acero' || nombre === 'cubierta') {
         mat.onBeforeCompile = (shader) => {
           shader.vertexShader =
@@ -449,7 +452,7 @@
              vec2 trazo=1.-smoothstep(vec2(.003),vec2(.009)+fwidth(placa)*.6,costura);
              float junta=max(trazo.x,trazo.y)*(1.-smoothstep(.03,.19,max(fwidth(placa.x),fwidth(placa.y))));
              float pared=1.-smoothstep(.35,.86,abs(normalize(cross(dFdx(pieza),dFdy(pieza))).y));
-             diffuseColor.rgb*= (.95+.087*variacion)*(1.-.20*junta*pared)*(1.-.35*humedad);
+             diffuseColor.rgb*= (.92+.12*variacion)*(1.-.25*junta*pared)*(1.-.38*humedad);
              float veta=sin(pieza.z*3.87+sin(pieza.z*.75))*sin(pieza.z*1.14);
              float drenaje=pow(max(0.,veta),2.)*exp(-abs(pieza.y-4.25)*.67);
              diffuseColor.rgb*=1.-vec3(.048,.11,.15)*drenaje*pared;
@@ -463,10 +466,11 @@
         mat.emissiveIntensity = 1.65;
       }
       const m = new T.Mesh(geo, mat);
+      if (nombre === 'vidrioPuente' || nombre === 'marcoPuente') ventanas.push(m);
       m.castShadow = true;
       m.receiveShadow = true;
       modelo.add(m);
     }
-    return { grupo, antena };
+    return { grupo, antena, ventanas };
   };
 })(window.CH, window.THREE);
