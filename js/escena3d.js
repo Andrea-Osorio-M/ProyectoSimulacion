@@ -60,6 +60,8 @@
       const r = (this.renderer = new T.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true }));
       r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
       r.outputColorSpace = T.SRGBColorSpace;
+      r.toneMapping = T.ACESFilmicToneMapping;
+      r.toneMappingExposure = 1.03;
       cont.appendChild(r.domElement);
       const lr = (this.capa = new T.CSS2DRenderer());
       lr.domElement.className = 'capa-etiquetas';
@@ -79,8 +81,11 @@
       c.screenSpacePanning = false;
 
       this.ambiente = CH.crearAmbiente(this.scene, () => { this.necesitaDibujo = true; });
-      this.scene.add(new T.HemisphereLight(0xd2e4ef, 0x77766c, 1.65));
-      this.sol = new T.DirectionalLight(0xffedcc, 2.3);
+      const cieloDifuso = new T.HemisphereLight(0xd4e3fb, 0x71746e, 1.15);
+      cieloDifuso.layers.enable(1);
+      this.scene.add(cieloDifuso);
+      this.sol = new T.DirectionalLight(0xffdaac, 2.35);
+      this.sol.layers.enable(1);
       this.sol.castShadow = true;
       this.sol.shadow.mapSize.set(1024, 1024);
       Object.assign(this.sol.shadow.camera, {left:-.1,right:.1,top:.1,bottom:-.1,near:.03,far:.55});
@@ -97,6 +102,7 @@
       this.grupoBuque = new T.Group();
       this.scene.add(this.grupoBuque);
       this._tablero();
+      this._rosa();
       this._haz();
       this._buque();
 
@@ -106,6 +112,7 @@
       this.seleccion = null;
       this.modo = 'orbital';
       this.tableroActivo = true;
+      this.fichasActivas = true;
       this.objetivoPrevio = new T.Vector3();
       this.tmp = new T.Vector3();
       this.reloj = performance.now();
@@ -143,6 +150,39 @@
       }
       this.anillos = new T.Group();
       this.grupoBuque.add(this.anillos);
+    }
+
+    _rosa() {
+      this.rosa = new T.Group();
+      this.rosa.visible = false;
+      this.scene.add(this.rosa);
+      const material = new T.LineBasicMaterial({
+        color: 0xc4ede4,
+        transparent: true,
+        opacity: 0.66,
+        depthWrite: false,
+      });
+      for (const r of [5, 10, 15, 20]) {
+        this.rosa.add(new T.Line(circulo(r, 180), material));
+        const texto = etiqueta(r + ' km', 'et-rosa');
+        texto.position.set(-r * 0.5, 0.025, r * 0.866);
+        this.rosa.add(texto);
+      }
+      const trazos = [];
+      for (let g = 0; g < 360; g += 5) {
+        const x = Math.sin(g * D2R),
+          z = -Math.cos(g * D2R);
+        const radio = g % 30 === 0 ? 19.2 : 19.7;
+        trazos.push(x * radio, 0, z * radio, x * 20, 0, z * 20);
+        if (g % 30 === 0) {
+          const texto = etiqueta({ 0: 'N', 90: 'E', 180: 'S', 270: 'O' }[g] || g + '°', 'et-rosa');
+          texto.position.set(x * 21.2, 0.025, z * 21.2);
+          this.rosa.add(texto);
+        }
+      }
+      const geo = new T.BufferGeometry();
+      geo.setAttribute('position', new T.Float32BufferAttribute(trazos, 3));
+      this.rosa.add(new T.LineSegments(geo, material));
     }
 
     /** Anillos de alcance: intercepción, horizonte para rasantes, cobertura balística, zona defendida. */
@@ -201,6 +241,9 @@
     _buque() {
       const {grupo, antena} = CH.crearBuque();
       this.buque = grupo;
+      grupo.traverse((o) => {
+        if (o.isMesh) o.layers.enable(1);
+      });
       this.antena = antena;
       this.scene.add(grupo);
       this.etBuque = etiqueta('Buque · escala visual', 'et-buque');
@@ -220,6 +263,12 @@
         this.sol.shadow.mapSize.set(lado, lado);
       }
       this.ambiente.calidad(nivel);
+      const usarFiltro = nivel === 'alto' || nivel === 'ultra';
+      if (usarFiltro && !this.filtro) this.filtro = CH.crearFiltroMarino(this.renderer);
+      if (!usarFiltro && this.filtro) {
+        this.filtro.dispose();
+        this.filtro = null;
+      }
       this.ajustar();
     }
 
@@ -244,6 +293,7 @@
       grupo.add(cuerpo);
       const et = etiqueta(`<b>${a.id}</b>`, 'et-amenaza');
       et.element.dataset.e = clave;
+      et.element.style.setProperty('--c', '#' + mat.color.getHexString());
       et.position.set(0, 1.25, 0);
       grupo.add(et);
       this.scene.add(grupo);
@@ -259,6 +309,12 @@
         new T.BufferGeometry().setFromPoints([new T.Vector3(), new T.Vector3()]),
         new T.LineDashedMaterial({ color: 0xffffff, dashSize: 0.15, gapSize: 0.12, transparent: true, opacity: 0.55 })
       );
+      const columna = new T.Mesh(
+        new T.CylinderGeometry(1, 1, 1, 8, 1, true).translate(0, 0.5, 0),
+        new T.MeshBasicMaterial({ color: 0xa6ddd5, transparent: true, opacity: 0.085, depthWrite: false }),
+      );
+      tallo.add(columna);
+      tallo.frustumCulled = false;
       this.scene.add(tallo);
       // Trayectoria predicha y punto de impacto predicho
       const pred = new T.Line(new T.BufferGeometry(), new T.LineDashedMaterial({ color: 0xc8102e, dashSize: 0.4, gapSize: 0.3, transparent: true, opacity: 0.85 }));
@@ -391,6 +447,9 @@
       const cercana = ['orbital','cubierta','libre'].includes(this.modo);
       this.grupoBuque.visible = activo && !cercana;
       this.cont.classList.toggle('sin-tablero', !this.grupoBuque.visible);
+      this.cont.classList.toggle('vista-cercana', cercana);
+      this.rosa.visible = !!this.rosaActiva && !cercana;
+      this.cont.classList.toggle('sin-rosa', !this.rosa.visible);
       this.necesitaDibujo = true;
     }
 
@@ -408,10 +467,16 @@
       const vertical = new T.Vector3(0, 1, 0);
       if (modo === 'orbital' || modo === 'cubierta' || modo === 'libre') {
         const cubierta = modo === 'cubierta';
-        t.copy(base).add(new T.Vector3(0, cubierta ? .012 : .018, cubierta ? -.063 : -.011).applyAxisAngle(vertical, rumbo));
-        const escala = Math.max(1, 1.45 / Math.max(.65, this.camera.aspect));
-        const offset = cubierta ? new T.Vector3(.004, .022, -.016)
-          : new T.Vector3(-.100, .048, -.109).multiplyScalar(escala);
+        t.copy(base).add(
+          new T.Vector3(0, cubierta ? 0.012 : 0.016, cubierta ? -0.063 : 0.006).applyAxisAngle(
+            vertical,
+            rumbo,
+          ),
+        );
+        const escala = Math.max(1, 1.45 / Math.max(0.65, this.camera.aspect));
+        const offset = cubierta
+          ? new T.Vector3(0.004, 0.022, -0.016)
+          : new T.Vector3(-0.099, 0.038, 0.114).multiplyScalar(escala);
         this.camera.position.copy(base).add(offset.applyAxisAngle(vertical, rumbo));
       } else if (modo === 'seguir' && this.seleccion && this.seleccion.vuelo) {
         const s = this.seleccion.s;
@@ -449,6 +514,8 @@
       // El buque y su grupo; la cámara acompaña al buque salvo en modo seguir
       const delta = this.tmp.copy(pbE).sub(this.grupoBuque.position);
       this.grupoBuque.position.copy(pbE);
+      this.rosa.position.copy(pbE);
+      this.rosa.position.y = 0.012;
       this.buque.position.copy(pbE);
       this.buque.position.y = sim.arfada(sim.t) * KM;
       this.buque.rotation.y = -sim.P.rumbo_buque * D2R;
@@ -488,6 +555,7 @@
           o.mat.color.setHex(c);
           o.mat.emissive.setHex(c);
           o.et.element.dataset.e = claveCol;
+          o.et.element.style.setProperty('--c', '#' + o.mat.color.getHexString());
         }
         if (a.pDeteccion && !o.mDet) {
           o.mDet = this._marcador(aEscena(a.pDeteccion[0], a.pDeteccion[1], a.pDeteccion[2]), 0x2a78d6, 'det');
@@ -501,8 +569,6 @@
         }
         const vivo = a.vuelo;
         o.grupo.visible = vivo;
-        o.et.visible = vivo; // CSS2D no hereda la visibilidad del grupo
-        o.tallo.visible = vivo;
         if (vivo) {
           aEscena(a.s[0], a.s[1], a.s[2], p);
           o.grupo.position.copy(p);
@@ -514,6 +580,9 @@
           pos.setXYZ(1, p.x, 0, p.z);
           pos.needsUpdate = true;
           o.tallo.computeLineDistances();
+          const columna = o.tallo.children[0];
+          columna.position.set(p.x, 0, p.z);
+          columna.scale.set(0.08, Math.max(0, p.y), 0.08);
         }
         // Estela (los puntos se agregan en el motor cada 0,2 s)
         const ra = a.rastro;
@@ -552,11 +621,16 @@
         el.classList.toggle('sel', a === seleccion);
         el.classList.toggle('letal', a.clasif === 'letal');
         const tagReen = a.fallos > 0 ? ` ↺${a.fallos}` : '';
+        let detalleEtiqueta = '';
         if (a === seleccion && vivo) {
           const tti = a.pred ? Math.max(0, a.pred.tImp - sim.t) : null;
-          el.innerHTML = `<b>${a.id}${tagReen}</b><small>${Math.round(a.s[2])} m${tti !== null ? ` · TTI ${tti.toFixed(1).replace('.', ',')} s` : ''}</small>`;
-        } else {
-          el.innerHTML = `<b>${a.id}${tagReen}</b>`;
+          detalleEtiqueta = `<small>${Math.round(a.s[2])} m${tti !== null ? ` · TTI ${tti.toFixed(1).replace('.', ',')} s` : ''}</small>`;
+        }
+        const tipo = a.tipo === 'balistica' ? 'Balística' : 'Rasante';
+        const ficha = `<b><span>${tipo} · </span>${a.id}${tagReen}</b><small>${CH.NOMBRE_ESTADO[a.estado]}</small>${detalleEtiqueta}`;
+        if (o.ultimaFicha !== ficha) {
+          el.innerHTML = ficha;
+          o.ultimaFicha = ficha;
         }
         el.dataset.sel = String(a === seleccion);
       }
@@ -632,6 +706,7 @@
       }
       this.sol.castShadow = escala === 1;
       for (const o of this.objetos.values()) {
+        o.et.visible = o.tallo.visible = o.grupo.visible && this.fichasActivas;
         if (o.grupo.visible) esc(o.grupo, o.a === this.seleccion ? 0.024 : 0.018);
         if (o.marca.visible) esc(o.marca, 0.012);
         for (const m of o.marcadores) esc(m, 0.01);
@@ -663,9 +738,47 @@
           e.m.material.opacity = 0.75 * (1 - f);
         }
       }
-      this.renderer.render(this.scene, this.camera);
+      this.ambiente.reflejar(this.renderer, this.camera, this.buque);
+      if (this.filtro) this.filtro.dibujar(this.scene, this.camera);
+      else this.renderer.render(this.scene, this.camera);
       this.capa.render(this.scene, this.camera);
+      this._distribuirFichas();
       this.reloj = ahora;
+    }
+
+    // Distribución en píxeles. Cada ficha conserva su anclaje al objeto 3D.
+    _distribuirFichas() {
+      if (!this.fichasActivas || !this.objetos.size) return;
+      const ancho = this.cont.clientWidth, alto = this.cont.clientHeight;
+      const bandas = [];
+      const cambios = [];
+      for (const { et } of this.objetos.values()) {
+        if (!et.visible) continue;
+        const p = et.getWorldPosition(this.tmp).project(this.camera);
+        const el = et.element;
+        if (Math.abs(p.x) > 1 || Math.abs(p.y) > 1 || Math.abs(p.z) > 1) {
+          cambios.push([el, null, null]);
+          continue;
+        }
+        const w = el.offsetWidth, h = el.offsetHeight;
+        const x = (p.x + 1) * ancho / 2 - w / 2, y = (1 - p.y) * alto / 2 - h / 2;
+        const izquierda = T.MathUtils.clamp(x, 2, ancho - w - 2);
+        const ocupadas = bandas.filter(b => izquierda < b.derecha + 3 && izquierda + w > b.izquierda - 3);
+        const opciones = [T.MathUtils.clamp(y, 2, alto - h - 2)];
+        for (const b of ocupadas) opciones.push(b.arriba - h - 3, b.abajo + 3);
+        opciones.sort((a,b) => Math.abs(a-y) - Math.abs(b-y));
+        const arriba = opciones.find(t => t >= 2 && t+h <= alto-2 &&
+          ocupadas.every(b => t+h <= b.arriba-3 || t >= b.abajo+3)) ?? opciones[0];
+        bandas.push({ izquierda, derecha: izquierda+w, arriba, abajo: arriba+h });
+        cambios.push([el, Math.round(izquierda-x), Math.round(arriba-y)]);
+      }
+      for (const [el, dx, dy] of cambios) {
+        el.style.visibility = dx === null ? 'hidden' : '';
+        if (dx === null) continue;
+        el.style.translate = dx+'px '+dy+'px';
+        el.style.setProperty('--guia-ficha', Math.max(0,Math.abs(dy)-3)+'px');
+        el.classList.toggle('debajo', dy > 0);
+      }
     }
 
     ajustar() {
@@ -673,6 +786,7 @@
       const w = Math.max(10, this.cont.clientWidth);
       const h = Math.max(10, this.cont.clientHeight);
       this.renderer.setSize(w, h, false);
+      if (this.filtro) this.filtro.ajustar();
       this.renderer.domElement.style.width = w + 'px';
       this.renderer.domElement.style.height = h + 'px';
       this.capa.setSize(w, h);

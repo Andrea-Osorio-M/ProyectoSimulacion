@@ -147,8 +147,11 @@
               ><small data-escala hidden>Símbolos ampliados</small>
             </div>
             <details class="clave">
-              <summary>Leyenda</summary>
+              <summary>Capas y leyenda</summary>
               <div class="hud-leyenda">
+                <label class="control-capa"><input type="checkbox" data-instrumentos checked /> Instrumentos de navegación</label>
+                <label class="control-capa capa-3d"><input type="checkbox" data-rosa /> Escala en km y rosa de rumbos en vistas generales</label>
+                <label class="control-capa capa-3d"><input type="checkbox" data-fichas checked /> Fichas y alturas de entidades</label>
                 <label class="capa-tablero"
                   ><input type="checkbox" data-tablero checked /> Mostrar retícula y alcances en vistas
                   generales</label
@@ -173,20 +176,12 @@
                 </ul>
               </div>
             </details>
-            <div class="rotulo-buque"><span>MODELO CONCEPTUAL</span><strong>Fragata</strong></div>
-            <div class="rumbo" title="Rumbo del buque">
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.65"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <circle cx="12" cy="12" r="8.3" />
-                <path d="M12 1v3m0 16v3M1 12h3m16 0h3M15.8 7.2l-2 6.6-5.6 3 2-6.6z" /></svg
-              ><span>Rumbo <b data-rumbo>—</b></span>
+            <div class="rotulo-buque"><span>BUQUE · MODELO CONCEPTUAL</span><strong>Fragata</strong></div>
+            <div class="rumbo" role="group" aria-label="Instrumentos de navegación">
+              <div class="dial" aria-hidden="true"><span>N</span><i data-aguja></i></div>
+              <div><small>Rumbo</small><b data-rumbo>—</b></div>
+              <div><small>Velocidad</small><b data-andar>—</b></div>
+              <div><small>Ola H<sub>s</sub></small><b data-hud-ola>—</b></div>
             </div>
           </section>
           <div class="hud-camara" role="group" aria-label="Vistas de cámara">
@@ -482,6 +477,7 @@
     <script src="js/buque.js"></script>
     <script src="js/texturas_marinas.js"></script>
     <script src="js/ambiente.js"></script>
+    <script src="js/acabado_marino.js"></script>
     <script src="js/escena3d.js"></script>
     <script src="js/graficos.js"></script>
     <script src="js/interfaz.js"></script>

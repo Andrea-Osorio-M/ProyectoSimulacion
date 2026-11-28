@@ -47,14 +47,15 @@
       f=f*f*(3.-2.*f);
       return texture2D(ruido,(i+f+.5)/256.).r;
     }
-    vec3 cielo(vec3 d){
-      vec2 uv=vec2(fract(.5+atan(d.z,d.x)*.15915494+.46),.5+asin(clamp(d.y,-1.,1.))*.31830989);
-      return texture2D(panorama,uv).rgb;
+    vec2 uvCielo(vec3 d){
+      return vec2(fract(.5+atan(d.z,d.x)*.15915494),.5+asin(clamp(d.y,-1.,1.))*.31830989);
     }
+    vec3 cielo(vec3 d){ return texture2D(panorama,uvCielo(d)).rgb; }
   `;
   CH.crearAmbiente = function (scene, alCargar) {
-    const angulo = (0.595 - 0.5 - 0.46) * Math.PI * 2,
-      altura = (0.5 - 0.235) * Math.PI;
+    // Centro del resplandor en el JPG equirectangular local de Kloppenheim.
+    const angulo = (0.42 - 0.5) * Math.PI * 2,
+      altura = (0.5 - 0.478) * Math.PI;
     const direccion = new T.Vector3(
       Math.cos(angulo) * Math.cos(altura),
       Math.sin(altura),
@@ -76,6 +77,12 @@
       olas: { value: normales },
       fase: { value: 0 },
       mar: { value: 0.5 },
+      amplitud: { value: 0 },
+      numeroOnda: { value: 0 },
+      velocidad: { value: 0 },
+      reflejoCasco: { value: null },
+      matrizEspejo: { value: new T.Matrix4() },
+      espejoActivo: { value: false },
       viento: { value: new T.Vector2(1, 0) },
       buque: { value: new T.Vector2() },
       proa: { value: new T.Vector2(0, -1) },
@@ -96,28 +103,39 @@
           comun +
           `varying vec3 rayo;
         void main(){gl_FragColor=vec4(cielo(normalize(rayo)),1.);
+        #include <tonemapping_fragment>
         #include <colorspace_fragment>
         }`,
       }),
     );
     domo.renderOrder = -100;
     scene.add(domo);
-    const mallas = { bajo: superficie(48, 48), medio: superficie(112, 106) };
+    const mallas = { bajo: superficie(64, 64), medio: superficie(144, 146), alta: superficie(224, 180) };
+    // Altura y pendientes analíticas de tres trenes de ondas sobre el mismo punto.
+    const trenes = `
+      uniform float fase, amplitud, numeroOnda;
+      uniform vec2 viento;
+      vec3 oleaje(vec2 m){
+        vec2 k1=numeroOnda*viento;
+        vec2 k2=numeroOnda*1.83*(mat2(.83,.557,-.557,.83)*viento);
+        vec2 k3=numeroOnda*3.61*(mat2(.65,-.76,.76,.65)*viento);
+        vec3 a=vec3(dot(k1,m)-fase,dot(k2,m)-1.35*fase+1.6,dot(k3,m)-1.9*fase+.7);
+        vec3 pesos=amplitud*vec3(.64,.24,.12);
+        vec3 c=cos(a)*pesos;
+        return vec3(dot(sin(a),pesos),k1*c.x+k2*c.y+k3*c.z);
+      }`;
     const agua = new T.Mesh(
       mallas.medio,
       new T.ShaderMaterial({
+        extensions: { derivatives: true },
         uniforms: uniformes,
         vertexShader: `#include <common>
         #include <logdepthbuf_pars_vertex>
         varying vec3 mundo;
-        uniform float fase, mar;
-        uniform vec2 viento;
+        ${trenes}
         void main(){mundo=(modelMatrix*vec4(position,1.)).xyz;
         vec2 m=mundo.xz*1000.;
-        vec2 lado=vec2(-viento.y,viento.x);
-        float q=dot(m,viento), l=dot(m,lado);
-        float h=.38*sin(.27*q+.055*l-fase)+.19*sin(.44*q-.09*l-1.4*fase)+.11*sin(.74*q+.26*l-1.7*fase);
-        mundo.y+=.001*mar*h*(1.-smoothstep(.18,.58,length(position.xz)));
+        mundo.y+=.001*oleaje(m).x*(1.-smoothstep(.24,.86,length(position.xz)));
         gl_Position=projectionMatrix*viewMatrix*vec4(mundo,1.);
         #include <logdepthbuf_vertex>
         }`,
@@ -127,68 +145,155 @@
         #include <common>
         #include <logdepthbuf_pars_fragment>
         varying vec3 mundo;
-        uniform vec2 viento,buque,proa;
-        uniform float fase,mar,tam,marcha,detalle;
+        ${trenes}
+        uniform vec2 buque,proa;
+        uniform float mar,tam,marcha,detalle,velocidad;
         uniform sampler2D olas;
+        uniform sampler2D reflejoCasco;
+        uniform mat4 matrizEspejo;
+        uniform bool espejoActivo;
         void main(){
           #include <logdepthbuf_fragment>
           vec2 m=mundo.xz*1000., lado=vec2(-viento.y,viento.x);
           vec2 q=vec2(dot(m,viento),dot(m,lado));
-          vec2 p=q/37.;
+          vec3 ola=oleaje(m);
+          vec2 p=q/24.;
           vec2 mov=vec2(fase*.014,fase*.005);
+          p+=.32*vec2(noise2(q*.043-mov),noise2(q*.035+5.+mov));
           vec3 onda=texture2D(olas,p-mov).rgb-.5;
           mat2 rot=mat2(.8,.6,-.6,.8);
-          vec2 s=onda.xy*1.37+rot* (texture2D(olas,rot*p*2.63+mov).rg-.5)*.72;
-          if(detalle>.5) s+=(texture2D(olas,p*8.4-mov*1.6).rg-.5)*.34;
+          vec2 s=onda.xy*.79+ (texture2D(olas,rot*p*2.37+mov).rg-.5)*rot*.49;
+          if(detalle>.5) s+=(texture2D(olas,p*7.83-mov*1.6).rg-.5)*.27;
           float huella=max(fwidth(q.x),fwidth(q.y));
           float resolucion=1.-smoothstep(.6,5.,huella);
-          s+=resolucion*vec2(.102*cos(.27*q.x+.055*q.y-fase)+.084*cos(.44*q.x-.09*q.y-1.4*fase),.025);
           // A grandes distancias el píxel integra muchas facetas de agua.
           s*=mix(.17,1.,1.-smoothstep(2.,30.,huella));
           s*=mar;
-          vec2 slope=s.x*viento+s.y*lado*.65;
-          vec3 n=normalize(vec3(slope.x,1.,slope.y));
+          vec2 slope=s.x*viento+s.y*lado+ola.yz*resolucion;
+          vec3 n=normalize(vec3(-slope.x,1.,-slope.y));
           vec3 v=normalize(cameraPosition-mundo);
           vec3 reflejo=reflect(-v,n);
           float mirada=clamp(dot(n,v),.0,1.);
-          float fresnel=.045+.69*pow(1.-mirada,4.2);
+          float fresnel=.028+.91*pow(1.-mirada,4.6);
           vec2 local=(mundo.xz-buque)*1000./tam;
           float a=dot(local,proa), b=abs(dot(local,vec2(-proa.y,proa.x)));
           float cerca=exp(-max(0.,b-7.)*.47)*exp(-max(0.,abs(a)-52.)*.14);
-          float cresta=clamp(.47+onda.z*1.9+s.x*.4,0.,1.);
-          vec3 agua=mix(vec3(.006,.033,.055),vec3(.021,.111,.141),cresta);
-          vec3 color=mix(agua,cielo(normalize(vec3(reflejo.x,abs(reflejo.y),reflejo.z))),fresnel);
+          float cresta=ola.x/max(.01,amplitud)*(1.-smoothstep(.35,2.3,huella*numeroOnda));
+          float contraluz=max(0.,dot(-v,luz))*.5+.5;
+          float transmision=smoothstep(-.4,1.,cresta)*contraluz;
+          // Trayecto óptico por la cara de la ola; el motor no contiene batimetría.
+          float profundidadOptica=(1.25-.55*cresta)/max(.32,mirada);
+          vec3 agua=vec3(.008,.037,.051)+vec3(.049,.16,.15)*exp(-.55*profundidadOptica)*transmision;
+          agua*=1.+(noise2(mundo.xz*.48)-.5)*.22*(1.-resolucion);
+          float lejano=smoothstep(.8,18.,huella);
+          vec2 uvReflejo=uvCielo(normalize(vec3(reflejo.x,abs(reflejo.y),reflejo.z)));
+          vec3 entorno=texture2D(panorama,uvReflejo,5.5*lejano).rgb;
+          entorno=mix(entorno,vec3(.19,.25,.29),lejano*.72);
+          vec3 color=mix(agua,entorno,fresnel*(1.-.4*lejano));
+          if(espejoActivo && length(local)<450.){
+            vec4 clip=matrizEspejo*vec4(mundo.x,0.,mundo.z,1.);
+            vec2 uv=.5+.5*clip.xy/clip.w;
+            uv+=slope*.032*min(1.,length(local)*.038);
+            if(all(greaterThan(uv,vec2(.001))) && all(lessThan(uv,vec2(.999)))){
+              vec4 casco=texture2D(reflejoCasco,uv);
+              color=mix(color,casco.rgb,casco.a*clamp(fresnel+.35,.0,.9));
+            }
+          }
           color*=1.-.52*cerca;
           vec3 mitad=normalize(luz+v);
-          float brillo=pow(max(dot(n,mitad),0.),145.)*1.9;
-          color+=vec3(1.,.85,.64)*brillo;
+          float nh=max(0.,dot(n,mitad));
+          float brillo=(pow(nh,920.)*1.14+pow(nh,105.)*.11)*(1.-smoothstep(.34,3.6,huella));
+          color+=vec3(1.,.69,.34)*brillo*smoothstep(.0,.08,luz.y);
           // La estela se extiende con la distancia que ya recorrió el buque.
-          float cola=max(0.,-a-56.), anchura=8.+cola*.11;
-          float banda=exp(-pow((b-anchura)/(1.8+cola*.028),2.));
-          float interior=exp(-pow(b/(4.+cola*.06),2.))*.46;
-          float grano=.56*noise2(local*.38)+.29*noise2(local*.92)+.15*noise2(local*2.2);
-          float estela=(banda+interior)*exp(-cola*.011)*smoothstep(0.,18.,-a-49.)*
+          float cola=max(0.,-a-62.), anchura=8.+cola*.14;
+          float remolino=noise2(vec2(cola*.093+fase*.12,b*.12))-.5;
+          float banda=exp(-pow((b-anchura+remolino*3.)/(1.9+cola*.037),2.));
+          float interior=exp(-pow(b/(6.5+cola*.08),2.));
+          vec2 turbulencia=local+vec2(2.4,1.8)*sin(fase*.6+cola*.12+remolino*2.);
+          float grano=.53*noise2(turbulencia*.68)+.31*noise2(turbulencia*1.5)+.16*noise2(turbulencia*3.1);
+          float estela=(banda*.78+interior)*exp(-cola*.009)*smoothstep(0.,14.,-a-51.)*
                        (1.-smoothstep(marcha,marcha+7.,cola));
           float arco=exp(-pow((b-(77.-a)*.27)/1.65,2.))*smoothstep(39.,63.,a)*(1.-smoothstep(73.,79.,a));
           float anchoCasco=mix(8.7,0.,pow(clamp((a-15.)/62.,0.,1.),1.55));
           float lavado=exp(-pow((b-anchoCasco-.35)/(1.+abs(onda.z)*3.),2.))*
             smoothstep(-75.,-71.,a)*(1.-smoothstep(72.,77.,a))*mar*.67;
-          float espuma=clamp(((estela+arco)*smoothstep(.0,5.,marcha)+lavado)*smoothstep(.27,.72,grano)*1.32,0.,.91);
-          color=mix(color,vec3(.69,.83,.81),espuma);
-          float bruma=1.-exp(-length(cameraPosition-mundo)*.009);
-          color=mix(color,cielo(normalize(vec3(-v.x,.008,-v.z))),bruma*.91);
+          float rotor=estela*velocidad*smoothstep(0.,5.,marcha);
+          float filamentos=1.-smoothstep(.018,.14,abs(noise2(turbulencia*.58)-.53));
+          float espuma=clamp((rotor+arco*velocidad*smoothstep(0.,5.,marcha)+lavado*.65)*
+            (.12+.63*smoothstep(.3,.7,grano)+.26*filamentos),0.,.89);
+          float rompiente=smoothstep(.65,.97,cresta)*smoothstep(.52,.76,onda.r)*smoothstep(.7,2.2,amplitud);
+          color=mix(color,vec3(.16,.36,.39),clamp(rotor*.42,0.,.6));
+          color=mix(color,vec3(.66,.75,.73),max(espuma,rompiente*.56));
+          float rasante=1.-smoothstep(.025,.19,v.y);
+          float bruma=(1.-exp(-length(cameraPosition-mundo)*.075))*rasante;
+          color=mix(color,cielo(normalize(vec3(-v.x,.0001,-v.z))),bruma);
           gl_FragColor=vec4(color,1.);
+          #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`,
       }),
     );
     agua.position.y = -0.00035;
     scene.add(agua);
+    const camEspejo = new T.PerspectiveCamera();
+    camEspejo.layers.set(1);
+    const mira = new T.Vector3(),
+      arriba = new T.Vector3(),
+      fondo = new T.Color();
+    const planoAgua = [new T.Plane(new T.Vector3(0, 1, 0), 0.00035)];
+    let destino = null,
+      divisor = 3;
     return {
       direccion,
       calidad(nivel) {
         uniformes.detalle.value = nivel === 'bajo' ? 0 : 1;
-        agua.geometry = nivel === 'bajo' ? mallas.bajo : mallas.medio;
+        agua.geometry = nivel === 'bajo' ? mallas.bajo : nivel === 'medio' ? mallas.medio : mallas.alta;
+        if (nivel === 'bajo') {
+          destino?.dispose();
+          destino = null;
+        } else {
+          destino ??= new T.WebGLRenderTarget(1, 1);
+          divisor = nivel === 'medio' ? 3 : 2;
+        }
+        uniformes.reflejoCasco.value = destino?.texture || null;
+      },
+      reflejar(renderer, cam, casco) {
+        const visible = !!destino && cam.position.distanceTo(casco.position) < 0.6;
+        uniformes.espejoActivo.value = visible;
+        if (!visible) return;
+        destino.setSize(
+          Math.max(1, Math.ceil(renderer.domElement.width / divisor)),
+          Math.max(1, Math.ceil(renderer.domElement.height / divisor)),
+        );
+        camEspejo.position.copy(cam.position);
+        camEspejo.position.y *= -1;
+        cam.getWorldDirection(mira).add(cam.position);
+        mira.y *= -1;
+        arriba.set(0, 1, 0).applyQuaternion(cam.quaternion);
+        arriba.y *= -1;
+        camEspejo.up.copy(arriba);
+        camEspejo.lookAt(mira);
+        camEspejo.projectionMatrix.copy(cam.projectionMatrix);
+        camEspejo.near = cam.near;
+        camEspejo.far = cam.far;
+        camEspejo.updateMatrixWorld();
+        uniformes.matrizEspejo.value.multiplyMatrices(
+          camEspejo.projectionMatrix,
+          camEspejo.matrixWorldInverse,
+        );
+        const fondoEscena = scene.background,
+          alfa = renderer.getClearAlpha();
+        const planos = renderer.clippingPlanes;
+        renderer.getClearColor(fondo);
+        scene.background = null;
+        renderer.setClearColor(0, 0);
+        renderer.setRenderTarget(destino);
+        renderer.clippingPlanes = planoAgua;
+        renderer.render(scene, camEspejo);
+        renderer.clippingPlanes = planos;
+        renderer.setRenderTarget(null);
+        renderer.setClearColor(fondo, alfa);
+        scene.background = fondoEscena;
       },
       actualizar(sim, cam, escala) {
         domo.position.copy(cam.position);
@@ -197,6 +302,9 @@
           dir = (sim.vientoDir * Math.PI) / 180;
         const rumbo = (sim.P.rumbo_buque * Math.PI) / 180;
         u.fase.value = (2 * Math.PI * sim.t) / Math.max(0.1, sim.P.T_ola);
+        u.amplitud.value = sim.Hs * 0.5;
+        u.numeroOnda.value = (2 * Math.PI) / Math.max(2, 1.56 * sim.P.T_ola ** 2);
+        u.velocidad.value = Math.min(1.5, sim.P.v_buque / 5);
         u.mar.value = Math.min(2.1, 0.25 + 0.48 * Math.sqrt(sim.Hs) + sim.vientoVel * 0.014);
         u.viento.value.set(Math.sin(dir), -Math.cos(dir));
         u.proa.value.set(Math.sin(rumbo), -Math.cos(rumbo));

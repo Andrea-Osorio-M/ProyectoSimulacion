@@ -165,3 +165,65 @@ Se contrastaron por SHA-256 las 54 filas de sensibilidad de seis parámetros, la
 
 La estela y la espuma son aproximaciones de superficie. El agua refleja el entorno fotográfico y oscurece el contacto con el casco. Una reflexión completa del buque exigiría un paso de renderizado adicional. La panorámica representa una iluminación diurna fija. Las pruebas de navegador cubren Chromium, apertura local y respaldo 2D. La duración de los ensayos de rendimiento se limita a los intervalos indicados en la tabla.
 
+## Ronda 2
+
+La cámara orbital abre por la aleta de babor. Desde ahí se ven la forma del espejo de popa, las marcas del helipuerto y la estela cuando avanza el buque. El grupo de instrumentos del visor muestra el rumbo, la velocidad en nudos y la altura significativa de ola. **Capas y leyenda** permite ocultarlo. En **General** o **Cenital** se puede activar la rosa graduada con anillos de 5, 10, 15 y 20 km, independientemente de la retícula anterior.
+
+| Ventana | Reposo | En marcha |
+|---|---|---|
+| 1366 × 768 | [Fragata en reposo](docs/evidencias_interfaz/ronda2-reposo-1366x768.png) | [Estela en navegación](docs/evidencias_interfaz/ronda2-en-marcha-1366x768.png) |
+| 1920 × 1080 | [Fragata en reposo](docs/evidencias_interfaz/ronda2-reposo-1920x1080.png) | [Estela en navegación](docs/evidencias_interfaz/ronda2-en-marcha-1920x1080.png) |
+| 2560 × 1440 | [Fragata en reposo](docs/evidencias_interfaz/ronda2-reposo-2560x1440.png) | [Estela en navegación](docs/evidencias_interfaz/ronda2-en-marcha-2560x1440.png) |
+
+Las seis capturas usan el perfil alto y la misma cámara. La séptima muestra la escala horizontal y las fichas durante una pausa de la corrida. [Vista general con las capas activas](docs/evidencias_interfaz/ronda2-capas-1920x1080.png)
+
+### Lectura de las referencias
+
+| Referencia | Geometría, materiales y luz | Composición y adaptación |
+|---|---|---|
+| Puente de navegación | La luz baja perfila el mástil y recorta la silueta oscura sobre el agua. Los instrumentos se leen sobre superficies translúcidas. | El buque domina el encuadre. Los tres instrumentos comparten una placa pequeña en el borde inferior. La carta y los experimentos siguen accesibles en el cuaderno. |
+| Océano | El oleaje largo deforma el horizonte cercano del agua. Las facetas finas fragmentan el reflejo solar. El color de las nubes reaparece en la superficie. | La cámara deja espacio de mar alrededor de la popa. La panorámica, el sol y el reflejo comparten orientación. La bruma aumenta con la distancia y con el ángulo rasante de observación. |
+| Fragata | El arrufo, el pantoque y la popa de espejo definen el volumen. Las juntas, las rejillas y las redes aportan escala. El vidrio, la pintura húmeda y la cubierta antideslizante responden de forma distinta a la luz. | La vista de tres cuartos descubre el helipuerto y separa visualmente los dos bloques de superestructura. Las marcas de cubierta siguen la curvatura local. |
+| Visualización 3D | Las líneas horizontales expresan distancia. Los volúmenes verticales translúcidos conectan cada símbolo con su proyección en el agua. | La escala se centra en la posición del buque. Las fichas identifican las entidades de la corrida y se desplazan en pantalla para reducir solapamientos. Un control permite ocultar las fichas y las columnas. |
+
+### Construcción y datos
+
+- **Buque.** Se interpolaron las cuadernas por una curva Catmull–Rom. El espejo conserva las franjas de pintura del costado hasta la quilla. Se añadieron bulbo, ejes, hélices, timones, alerones con luces de navegación, botes con flotadores y consola, ventilación del hangar y redes laterales. La cubierta de vuelo combina pavimento oscuro, puntos de amarre, franja de precaución, marcas y balizas. Las juntas de chapa y el escurrido se calculan en las coordenadas locales de la pieza.
+- **Agua.** Tres trenes de ondas comparten una función de altura y pendiente. La escala vertical parte de `Hs / 2`, la fase de `2πt / T_ola` y la orientación del viento del motor. Dos escalas de normales, con una tercera desde el perfil medio, aportan el detalle fino. El dibujo combina Fresnel, transmisión de color en la cresta, destellos y espuma. La estela usa el rumbo, la velocidad y la distancia recorrida. Con velocidad cero desaparece el rastro propulsivo. La espuma de contacto y el oleaje dependen del mar.
+- **Reflejos y acabado.** Desde el perfil medio, una segunda cámara dibuja la fragata reflejada en un plano, recortada en la superficie y deformada por las pendientes del agua. Se usa en un entorno de 600 m alrededor del casco. La exposición ACES y la luz rasante se comparten entre perfiles. Alto y ultra añaden filtrado de bordes FXAA y un halo tenue calculado a un cuarto de resolución por eje.
+- **Instrumentos y escala.** La velocidad en nudos se obtiene del módulo de `velBuque`. La rosa usa norte y este en los ejes originales de la escena. La altura de cada columna se toma de la coordenada vertical de su entidad y la ficha usa su identificador, tipo y estado. El desplazamiento de un rótulo para que quepa en pantalla afecta solo a su caja de texto. El reloj de animación marina es el tiempo simulado.
+
+### Archivos y licencias
+
+| Archivo | Intervención de esta ronda |
+|---|---|
+| `js/buque.js` | Geometría, materiales, luces y marcas de cubierta |
+| `js/ambiente.js` | Ondas, espuma, iluminación del agua y reflexión planar |
+| `js/acabado_marino.js` | Nuevo paso de posprocesado local y liberación de sus búferes al bajar de perfil |
+| `js/texturas_marinas.js` | Sustitución de la panorámica y conservación del mapa local de normales |
+| `js/escena3d.js` | Encuadre orbital, luz, perfiles, rosa, columnas y disposición de fichas |
+| `index.html`, `css/estilos.css`, `js/interfaz.js` | Instrumentos, controles de capas y presentación adaptable |
+| `MEJORAS_INTERFAZ.md`, `docs/evidencias_interfaz/ronda2-*.png` | Informe y siete capturas nuevas |
+
+La panorámica **Kloppenheim 06 (Pure Sky)** es de Greg Zaal, con edición del cielo de Jarod Guest. Poly Haven la distribuye bajo CC0 y autoriza su redistribución. El JPG tonemapeado se redujo a 3072 × 1536 y se desplazó horizontalmente para orientar el resplandor. El archivo local con las dos texturas embebidas ocupa 761.136 bytes, frente a los aproximadamente 932 kB de la ronda anterior. La geometría y los nuevos sombreadores son procedurales. Three.js y las fuentes siguen utilizando sus licencias locales. [Ficha de la panorámica](https://polyhaven.com/a/kloppenheim_06_puresky) · [Licencia de los recursos](https://polyhaven.com/license)
+
+### Verificación científica y funcional
+
+La referencia de partida fue `main` en `ff4e6b0`. Se calculó SHA-256 para los 34 archivos protegidos antes de editar y se repitió la lectura al finalizar. Coincidieron los 34. El HTML conserva los 60 identificadores estáticos de esta revisión, todos únicos.
+
+| Prueba del verificador original | Antes | Después |
+|---|---|---|
+| Resultado | VERIFICACION INTEGRAL OK | VERIFICACION INTEGRAL OK |
+| Parámetros | 88 | 88 |
+| Monte Carlo publicado, N = 1000 por nivel, Nₐ = 5 / 10 / 20 | 96,2 % / 91,1 % / 21,3 % | 96,2 % / 91,1 % / 21,3 % |
+| Orden de RK4 / Euler | 4,001 / 1,002 | 4,001 / 1,002 |
+| IDs usados por el verificador | 50, cero faltantes | 50, cero faltantes |
+
+Se ejecutó `node tools/verificar.js` con las opciones de resolución de rutas de Windows indicadas en la primera ronda. El verificador lee los resúmenes publicados de Monte Carlo y de convergencia. En una prueba adicional, la demo con semilla 20261120 llegó al final desde los controles del navegador y su objeto de resultados coincidió con una corrida directa del motor.
+
+Playwright abrió `index.html` por `file://` en Chrome for Testing 158.0.8127.88 desde un directorio temporal. Se probaron reproducción, pausa, avance, reinicio, cámaras, capas, cambio de perfil, pantalla completa, formulario, importación, exportación, Monte Carlo interactivo, sensibilidad, validación y respaldo 2D sin WebGL. Las tres resoluciones conservaron el contenido dentro del ancho de la ventana. La consola de la aplicación quedó sin errores, WebGL devolvió cero y la apertura local registró cero solicitudes HTTP o HTTPS.
+
+### Limitaciones
+
+El casco representa una fragata conceptual. Las luces de navegación y de cubierta son emisivas. El cielo es una fotografía fija y las nubes carecen de volumen navegable. El color de la columna de agua se aproxima ópticamente. El motor carece de batimetría. El oleaje superficial, la espuma y el espejo planar se utilizan exclusivamente para dibujo. La arfada y la traslación del buque proceden directamente del motor. El perfil bajo utiliza la reflexión del cielo y el sombreado de contacto para ahorrar el paso de espejo del casco.
+

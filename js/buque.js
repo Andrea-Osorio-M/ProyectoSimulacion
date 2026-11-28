@@ -8,11 +8,13 @@
     modelo.scale.setScalar(0.001);
     grupo.add(modelo);
     const acabados = {
-      casco: [0x829198, 0.56, 0.23],
-      acero: [0xa9b3b5, 0.51, 0.26],
+      casco: [0x84939a, 0.49, 0.31],
+      acero: [0xa6b0b2, 0.59, 0.22],
       claro: [0xc6cdcb, 0.48, 0.22],
       sombra: [0x5a6972, 0.72, 0.17],
       cubierta: [0x536063, 0.87, 0.08],
+      pista: [0x404c51, 0.93, 0.045],
+      baliza: [0xc5a35f, 0.85, 0.04],
       oscuro: [0x26343b, 0.64, 0.17],
       negro: [0x17242a, 0.76, 0.09],
       cristal: [0x214858, 0.2, 0.45],
@@ -20,6 +22,8 @@
       oxido: [0x7a4037, 0.84, 0.14],
       rescate: [0xd9793a, 0.65, 0.1],
       luz: [0xffcd91, 0.42, 0.1],
+      babor: [0xc62c23, 0.24, 0.08],
+      estribor: [0x17894f, 0.24, 0.08],
     };
     const lotes = new Map();
     function agregar(geo, material, x = 0, y = 0, z = 0) {
@@ -78,7 +82,7 @@
       parche(b, techo);
     }
     // Cuadernas con arrufo en proa, pantoque y espejo de popa.
-    const secciones = [
+    const estaciones = [
       [-77, 0.14, 8.15],
       [-72, 1.7, 7.85],
       [-65, 3.75, 7.38],
@@ -92,6 +96,8 @@
       [72, 7.93, 5.65],
       [74, 7.5, 5.6],
     ];
+    const curva = new T.CatmullRomCurve3(estaciones.map(([z, w, h]) => new T.Vector3(z, w, h)));
+    const secciones = curva.getPoints((estaciones.length - 1) * 4).map((p) => p.toArray());
     function seccion([z, w, h]) {
       return [
         [-w, h, z],
@@ -129,14 +135,44 @@
           barra([ini[0], ini[1] + dy, ini[2]], [fin[0], fin[1] + dy, fin[2]], 0.055, 'claro');
       }
     }
-    parche(seccion(secciones.at(-1)).reverse(), 'casco');
+    const espejo = seccion(secciones.at(-1));
+    for (let i = 0; i < 4; i++) {
+      parche(
+        [espejo[i], espejo[8 - i], espejo[7 - i], espejo[i + 1]],
+        ['casco', 'oscuro', 'oxido', 'oxido'][i],
+      );
+    }
+    const bulbo = new T.SphereGeometry(1, 24, 12).scale(1.65, 1.35, 6.4);
+    agregar(bulbo, 'oxido', 0, -2.9, -69.8);
+    for (const s of [-1, 1]) {
+      barra([s * 3.5, -3.2, 50], [s * 3.9, -4.1, 63], 0.32, 'sombra');
+      for (let i = 0; i < 4; i++) {
+        const pala = new T.SphereGeometry(1, 10, 6)
+          .scale(0.38, 0.95, 0.16)
+          .rotateY(0.52)
+          .translate(0.17, 0.78, 0)
+          .rotateZ((i * Math.PI) / 2);
+        agregar(pala, 'sombra', s * 3.9, -4.1, 63);
+      }
+      caja(s * 4.3, -3.65, 66, 0.31, 3, 3.4, 'oxido');
+    }
     // Hangar, crujía, puente con alerones y banda continua de cristales.
     bloque(8.4, 7.9, 6.1, 11.5, -32, 42, 1, 'acero');
     bloque(7.5, 6, 11.5, 15, -30, 8, 1.7, 'acero');
     bloque(7.6, 8.1, 15, 17.1, -29, -12, -0.45, 'sombra');
     bloque(8.1, 7.9, 17.1, 19, -29.5, -11.5, 0.35, 'cristal');
     bloque(8.15, 7.95, 19, 19.55, -29.6, -11.4, 0.15, 'claro');
-    for (let x = -6; x <= 6; x += 1.5) caja(x, 18.02, -29.28, 0.19, 1.9, 0.6, 'acero');
+    for (const s of [-1, 1]) {
+      caja(s * 8.18, 16.42, -18, 2.4, 0.32, 7, 'sombra');
+      barra([s * 9.3, 16.55, -21.4], [s * 9.3, 17.48, -21.4], 0.068, 'claro');
+      barra([s * 9.3, 16.55, -14.6], [s * 9.3, 17.48, -14.6], 0.068, 'claro');
+      barra([s * 9.3, 17.48, -21.4], [s * 9.3, 17.48, -14.6], 0.065, 'claro');
+      caja(s * 9.25, 16.68, -21.12, 0.46, 0.43, 0.7, s < 0 ? 'babor' : 'estribor');
+    }
+    for (let x = -6; x <= 6; x += 1.5) {
+      caja(x, 18.02, -29.28, 0.19, 1.9, 0.6, 'acero');
+      caja(x, 18.02, -11.65, 0.19, 1.9, 0.6, 'acero');
+    }
     for (const s of [-1, 1]) {
       for (let z = -27; z < -13; z += 1.85) caja(s * 8, 18, z, 0.4, 1.92, 0.17, 'acero');
       for (let z = -27; z < 37; z += 4.15) {
@@ -174,21 +210,69 @@
     barra([0, 34, -18.5], [0, 42.7, -18.5], 0.13, 'oscuro');
     // Dos conductos de escape inclinados y celosías.
     for (const z of [6, 14]) {
-      bloque(3.3, 2.5, 12, 21, z - 3, z + 3, 0.65, 'sombra');
+      bloque(3.3, 2.5, 11.5, 21, z - 3, z + 3, 0.65, 'acero');
       bloque(2.6, 2.48, 21, 21.9, z - 2.5, z + 2.5, 0.1, 'negro', 'negro');
-      for (const s of [-1, 1])
+      for (const s of [-1, 1]) {
+        const placa = new T.BoxGeometry(0.16, 3.76, 3.38).rotateZ(s * 0.083);
+        agregar(placa, 'negro', s * 2.81, 18.38, z);
         for (let y = 16.6; y < 20.1; y += 0.63)
-          caja(s * (3.3 - (y - 12) * 0.085), y, z, 0.22, 0.24, 3.8, 'oscuro');
+          caja(s * (3.44 - (y - 11.5) * 0.085), y, z, 0.18, 0.16, 3.44, 'sombra');
+      }
     }
     // Puerta enrollable del hangar y plataforma de vuelo.
     caja(0, 8.8, 41.55, 10.8, 4.7, 0.45, 'oscuro');
     for (let y = 6.6; y < 11; y += 0.42) caja(0, y, 41.83, 10.2, 0.24, 0.13, 'sombra');
-    const pista = new T.RingGeometry(5.05, 5.23, 64).rotateX(-Math.PI / 2);
-    agregar(pista, 'marca', 0, 5.96, 58.5);
-    for (const x of [-1.24, 1.24]) caja(x, 5.98, 58.5, 0.45, 0.07, 4, 'marca');
-    caja(0, 5.98, 58.5, 2.65, 0.07, 0.43, 'marca');
-    for (const x of [-6.7, 6.7]) caja(x, 6.01, 57.7, 0.16, 0.07, 21.8, 'marca');
-    for (const z of [47, 68]) caja(0, 6.04, z, 13.5, 0.07, 0.15, 'marca');
+    function pista(geo, x, z, material = 'marca', elevacion = 0.035) {
+      geo.rotateX(-Math.PI / 2).translate(x, 0, z);
+      const p = geo.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const zz = p.getZ(i),
+          j = secciones.findIndex((e) => e[0] >= zz);
+        const [a, , ha] = secciones[j - 1],
+          [b, , hb] = secciones[j];
+        p.setY(i, ha + ((hb - ha) * (zz - a)) / (b - a) + elevacion);
+      }
+      agregar(geo, material);
+    }
+    pista(new T.PlaneGeometry(14.2, 27.9, 1, 16), 0, 57.7, 'pista', 0.018);
+    for (const x of [-4.3, 0, 4.3]) {
+      for (const z of [49.4, 53.4, 60.2, 64.4, 68.4]) {
+        pista(new T.RingGeometry(0.13, 0.22, 10), x, z, 'sombra');
+      }
+    }
+    for (let x = -5; x <= 5; x += 0.65) {
+      pista(new T.PlaneGeometry(0.25, 1.05).rotateZ(-0.55), x, 44.52, 'baliza');
+    }
+    pista(new T.RingGeometry(4.88, 5.15, 80), 0, 56.7);
+    for (const x of [-1.2, 1.2]) pista(new T.PlaneGeometry(0.44, 3.8), x, 56.7);
+    pista(new T.PlaneGeometry(2.65, 0.44), 0, 56.7);
+    for (const x of [-6.65, 6.65]) pista(new T.PlaneGeometry(0.18, 24, 1, 10), x, 58.5);
+    for (const z of [46.5, 70.5]) pista(new T.PlaneGeometry(13.5, 0.18), 0, z);
+    for (const z of [45, 48.6, 64.1, 67, 69.8, 72.5]) pista(new T.PlaneGeometry(0.23, 1.7), 0, z);
+    for (const s of [-1, 1]) {
+      for (let z = 47; z <= 70; z += 3) {
+        caja(s * 6.98, 5.94 - (z - 47) * 0.009, z, 0.17, 0.14, 0.33, 'luz');
+      }
+      // Paneles de ventilación sobre el hangar y guías de la puerta.
+      for (const z of [25.8, 32.8]) {
+        const placa = new T.BoxGeometry(0.17, 2.16, 4.1).rotateZ(s * 0.09);
+        agregar(placa, 'sombra', s * 8.19, 9.34, z);
+        for (let k = 0; k < 7; k++) {
+          const y = 8.51 + k * 0.28;
+          caja(s * (8.29 - (y - 9.34) * 0.09), y, z, 0.16, 0.095, 3.84, 'acero');
+        }
+      }
+      caja(s * 5.52, 8.6, 41.73, 0.23, 4.45, 0.28, 'acero');
+      caja(s * 5.53, 11.02, 41.85, 0.62, 0.25, 0.31, 'luz');
+      for (const z of [46, 52, 58, 64, 69]) {
+        // Redes abatibles con puntales triangulados en el borde de popa.
+        const w = secciones.find((e) => e[0] >= z)[1];
+        const y = 5.87 - (z - 46) * 0.009;
+        barra([s * w, y, z], [s * (w + 0.75), y + 0.15, z + 1.65], 0.068, 'sombra');
+        barra([s * (w + 0.75), y + 0.15, z + 1.65], [s * (w + 0.55), y + 0.15, z + 4.35], 0.059, 'acero');
+        barra([s * (w + 0.55), y + 0.15, z + 4.35], [s * (w - 0.12), y, z + 4.6], 0.057, 'sombra');
+      }
+    }
     // Escotillas enrasadas y maniobra de proa.
     for (const z of [-40, -45]) {
       caja(0, 6.73, z, 7.3, 0.55, 4.45, 'oscuro');
@@ -219,14 +303,23 @@
             z + d,
           );
       }
-      const bote = new T.SphereGeometry(1, 20, 10).scale(1.2, 0.78, 3.9);
-      agregar(bote, 'rescate', s * 7.75, 12.3, 17.7);
-      caja(s * 7.75, 12.94, 17.8, 1.05, 0.48, 2.5, 'oscuro');
+      const cx = s * 7.65;
+      for (const costado of [-1, 1]) {
+        const x = cx + costado * 0.81;
+        barra([x, 12.63, 14.55], [x, 12.56, 20.95], 0.32, 'oscuro');
+        barra([x, 12.63, 14.55], [cx, 12.94, 13.42], 0.33, 'oscuro');
+      }
+      agregar(new T.SphereGeometry(1, 24, 12).scale(0.99, 0.45, 3.9), 'rescate', cx, 12.21, 17.35);
+      caja(cx, 12.78, 16.98, 0.95, 0.8, 0.95, 'claro');
+      caja(cx, 13.29, 16.78, 0.88, 0.4, 0.19, 'cristal');
+      caja(cx, 12.73, 21.12, 0.62, 0.91, 0.55, 'negro');
       for (const z of [14.8, 20.7]) barra([s * 6, 12, z], [s * 8.2, 15.2, z], 0.14, 'claro');
     }
     // Contramaestre, escalas, cornisas y segundo mástil de comunicaciones.
-    bloque(4.7, 3.9, 11.5, 14.8, 26, 38, 0.55, 'acero');
-    agregar(new T.SphereGeometry(1.95, 24, 16), 'claro', 0, 16, 30.4);
+    bloque(5.3, 4.4, 11.5, 15.3, 24, 38, 0.8, 'acero');
+    bloque(3.6, 2.45, 15.3, 21.9, 25.2, 33, 1.1, 'acero');
+    bloque(2.5, 2.8, 21.9, 22.45, 26, 32.1, -0.23, 'sombra');
+    agregar(new T.SphereGeometry(1.68, 24, 16), 'marca', 0, 23.4, 29);
     for (const s of [-1, 1]) {
       barra([s * 2.1, 14.8, 34.8], [s * 0.55, 24.2, 34], 0.17, 'claro');
       barra([s * 2.1, 14.8, 32.4], [s * 0.55, 24.2, 34], 0.17, 'acero');
@@ -308,6 +401,16 @@
       const ancla = puntoCostado(-64.5, 4.8, s);
       agregar(new T.SphereGeometry(1, 12, 10).scale(0.32, 0.7, 0.93), 'oscuro', ...ancla);
       barra([ancla[0] + s * 0.25, 5.15, -63.95], [ancla[0] + s * 0.25, 3.8, -63.95], 0.115, 'sombra');
+      for (const z of [-56, -36, 9, 39, 63, 69]) {
+        const boca = puntoCostado(z, 4.68, s);
+        agregar(new T.SphereGeometry(1, 12, 8).scale(0.09, 0.22, 0.59), 'negro', ...boca);
+        barra(
+          [boca[0], boca[1] + 0.23, boca[2] - 0.55],
+          [boca[0], boca[1] + 0.23, boca[2] + 0.55],
+          0.055,
+          'acero',
+        );
+      }
     }
     const antena = new T.Group();
     antena.position.set(0, 36.1, -18.5);
@@ -341,13 +444,24 @@
              vec2 chapa=vec2(hilada,floor((pieza.z+hilada*2.1)/6.2));
              float variacion=fract(sin(dot(chapa,vec2(18.13,47.51)))*1854.64);
              float humedad=1.-smoothstep(.9,2.05,pieza.y+.13*sin(pieza.z*.81));
-             diffuseColor.rgb*= (.98+.048*variacion)*(1.-.31*humedad);
+             vec2 placa=vec2((pieza.z+hilada*2.1)/6.2,pieza.y/1.42);
+             vec2 costura=abs(fract(placa+.5)-.5);
+             vec2 trazo=1.-smoothstep(vec2(.003),vec2(.009)+fwidth(placa)*.6,costura);
+             float junta=max(trazo.x,trazo.y)*(1.-smoothstep(.03,.19,max(fwidth(placa.x),fwidth(placa.y))));
+             float pared=1.-smoothstep(.35,.86,abs(normalize(cross(dFdx(pieza),dFdy(pieza))).y));
+             diffuseColor.rgb*= (.95+.087*variacion)*(1.-.20*junta*pared)*(1.-.35*humedad);
              float veta=sin(pieza.z*3.87+sin(pieza.z*.75))*sin(pieza.z*1.14);
-             diffuseColor.rgb*=1.-.055*max(0.,veta)*exp(-abs(pieza.y-4.8)*.4);`,
+             float drenaje=pow(max(0.,veta),2.)*exp(-abs(pieza.y-4.25)*.67);
+             diffuseColor.rgb*=1.-vec3(.048,.11,.15)*drenaje*pared;
+             float asiento=1.-smoothstep(6.1,7.05,pieza.y);
+             diffuseColor.rgb*=1.-.18*asiento*step(6.,pieza.y)*pared;`,
             );
         };
       }
-      if (nombre === 'luz') mat.emissive.setHex(0x9b591f);
+      if (nombre === 'babor' || nombre === 'estribor' || nombre === 'luz') {
+        mat.emissive.setHex(nombre === 'luz' ? 0xffbe79 : color);
+        mat.emissiveIntensity = 1.65;
+      }
       const m = new T.Mesh(geo, mat);
       m.castShadow = true;
       m.receiveShadow = true;

@@ -1618,3 +1618,106 @@ body.en-marcha #b-play::before {
   padding-left: 7px;
   color: #c1d6db;
 }
+.visor {
+  container-type: inline-size;
+}
+.visor .clave { z-index: 4; }
+.control-capa {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.control-capa input { accent-color: var(--cian); }
+.et-rosa {
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #cff3e8;
+  background: #10252dd9;
+  padding: 1px 5px;
+  border-radius: 2px;
+}
+.sin-rosa .et-rosa { visibility: hidden; }
+.et-amenaza {
+  background: linear-gradient(105deg,#12262ceb,#152630c9);
+  border-block: 1px solid #d9fff82b;
+  padding: 4px 8px;
+  font-variant-numeric: tabular-nums;
+}
+.et-amenaza small { color: #d9e6e5; }
+.et-amenaza.letal { color: #f2f5f4; }
+.et-amenaza::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 1px;
+  height: var(--guia-ficha, 0);
+  background: #e4f6f18a;
+}
+.et-amenaza.debajo::after { top: auto; bottom: 100%; }
+.vista-cercana .et-amenaza:not(.sel) :is(b span, small) { display: none; }
+.rotulo-buque {
+  padding: 8px 15px;
+  background: linear-gradient(90deg,#0a1b26bf,transparent);
+}
+.rotulo-buque strong { font-size: clamp(24px,2.2vw,34px); }
+.rumbo {
+  pointer-events: none;
+  padding: 9px 14px 9px 10px;
+  gap: 13px;
+  background: linear-gradient(120deg,#10222ad9,#0e2029e5);
+  border-color: #daf1ee4d;
+  box-shadow: 0 2px 10px #08161d33;
+}
+.rumbo b, .rumbo small { display: block; }
+.rumbo b {
+  font-size: 17px;
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+.rumbo small {
+  color: #bcd0d1;
+  font-size: 10px;
+  line-height: 1.3;
+}
+.rumbo > div:nth-child(n+3) {
+  padding-left: 12px;
+  border-left: 1px solid #e2f1eb38;
+}
+.dial {
+  width: 38px;
+  height: 38px;
+  position: relative;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from -1deg,#abc8c3 0deg 2deg,transparent 2deg 30deg);
+  border: 1px solid #a7c6bd82;
+}
+.dial::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: #142830;
+}
+.dial span { position: absolute; top: 1px; left: 50%; transform: translateX(-50%); font: 8px sans-serif; }
+.dial i { position: absolute; inset: 9px 14px 6px; transform-origin: 50% 45%; }
+.dial i::before, .dial i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #aadace;
+  clip-path: polygon(50% 0,100% 52%,0 52%);
+}
+.dial i::after { background: #667c82; clip-path: polygon(0 52%,100% 52%,50% 100%); }
+@container (max-width: 540px) {
+  .rumbo { bottom: 10px; padding: 6px 8px; gap: 6px; }
+  .rumbo > div:nth-child(n+3) { padding-left: 6px; }
+  .rumbo b { font-size: 13px; }
+  .rumbo .dial { display: none; }
+  .rotulo-buque { bottom: 10px; padding: 4px 6px; }
+  .rotulo-buque span { max-width: 100px; font-size: 8px; }
+  .hud-leyenda { max-height: 48vh; overflow: auto; }
+}

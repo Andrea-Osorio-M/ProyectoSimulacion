@@ -46,6 +46,7 @@
     $('.hud-mapa').hidden = true;
     $('.calidad').hidden = true;
     $('.capa-tablero').hidden = true;
+    $$('.capa-3d').forEach(el => { el.hidden = true; });
     $('.rotulo-buque').hidden = true;
     $('[data-vista]').textContent = 'Carta superior';
     const aviso = document.createElement('p');
@@ -177,6 +178,9 @@
     $('[data-periodo]').textContent = 'Periodo · ' + fmt(P.T_ola, 1) + ' s';
     $('[data-dir]').textContent = 'Dirección · ' + fmt(sim.vientoDir, 0) + '°';
     $('[data-rumbo]').textContent = fmt(P.rumbo_buque, 0) + '°';
+    $('[data-aguja]').style.transform = 'rotate('+P.rumbo_buque+'deg)';
+    $('[data-andar]').textContent = fmt(Math.hypot(...sim.velBuque)/(.5144444444),1)+' kn';
+    $('[data-hud-ola]').textContent = fmt(sim.Hs,2)+' m';
     $('[data-modo]').textContent = sim.det ? 'Determinístico' : 'Estocástico';
     $('[data-escenario]').textContent = sim.det ? 'Escenario determinístico' : 'Escenario estocástico';
     $('[data-sem]').textContent = P.semilla;
@@ -580,6 +584,17 @@
     });
     $('#b-demo').addEventListener('click', () => dialogo.close());
     $('[data-tablero]').addEventListener('change', e => escena?.mostrarTablero(e.target.checked));
+    $('[data-instrumentos]').addEventListener('change', e => { $('.rumbo').hidden = !e.target.checked; });
+    $('[data-rosa]').addEventListener('change', e => {
+      if (!escena) return;
+      escena.rosaActiva = e.target.checked;
+      escena.mostrarTablero(escena.tableroActivo);
+    });
+    $('[data-fichas]').addEventListener('change', e => {
+      if (!escena) return;
+      escena.fichasActivas = e.target.checked;
+      escena.necesitaDibujo = true;
+    });
     $('[data-calidad]').addEventListener('change', e => escena?.calidad(e.target.value));
     function inmersion(activa) {
       document.body.classList.toggle('inmersiva', activa);
